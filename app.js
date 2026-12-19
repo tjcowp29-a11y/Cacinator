@@ -236,3 +236,40 @@ $('shareRun').addEventListener('click',async()=>{const r=run.result;const messag
 $('help').addEventListener('click',()=>$('helpDialog').showModal());$('history').addEventListener('click',showHistory);$('ratings').addEventListener('click',()=>$('ratingsDialog').showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.every(id=>id===null||byId.has(id))||!TEAMS[run.draw.team])makeRun();else render();
+
+
+/* Draft motion: presentation only; never changes draw or simulation state. */
+(()=>{
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motion=(el,frames,options)=>{if(el&&!reduced()&&el.animate){for(const a of el.getAnimations())if(a.id==='draft-motion')a.cancel();const a=el.animate(frames,options);a.id='draft-motion';}};
+ const timing={duration:260,easing:'cubic-bezier(.2,.75,.25,1)'};
+ let previousTeam=$('drawTeam').textContent,previousEra=$('drawEra').textContent;
+ let previousSlots=run.slots.slice(),previousResult=!!run.result;
+ const originalRender=render;
+ render=function(){
+   originalRender();
+   const team=$('drawTeam').textContent,era=$('drawEra').textContent;
+   if(!run.result){
+     if(team!==previousTeam){
+       motion($('teamMark'),[{transform:'translateX(-12px) rotate(-9deg) scale(.85)',opacity:.25},{transform:'none',opacity:1}],timing);
+       motion($('drawTeam'),[{transform:'translateX(12px)',opacity:0},{transform:'none',opacity:1}],timing);
+     }
+     if(era!==previousEra)motion($('drawEra'),[{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],timing);
+     if(team!==previousTeam||era!==previousEra)motion($('prospects'),[{transform:'translateY(7px)',opacity:.35},{transform:'none',opacity:1}],timing);
+   }
+   run.slots.forEach((id,i)=>{if(id&&id!==previousSlots[i])motion($('roster').children[i],[{transform:'scale(.88)',opacity:.45},{transform:'scale(1.045)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:340,easing:'ease-out'});});
+   if(run.result&&!previousResult){
+     motion($('resultHero'),[{transform:'translateY(10px)',opacity:.3},{transform:'none',opacity:1}],{duration:450,easing:'ease-out'});
+     const record=$('finalRecord'),r=run.result;
+     if(record&&!reduced()){
+       const start=performance.now();
+       const tick=now=>{if(!record.isConnected||run.result!==r)return;const t=Math.min(1,(now-start)/650);const progress=1-Math.pow(1-t,2);record.innerHTML=Math.floor(r.wins*progress)+'<span>–</span>'+Math.floor(r.losses*progress);if(t<1)requestAnimationFrame(tick);};
+       requestAnimationFrame(tick);
+     }
+   }
+   previousTeam=team;previousEra=era;previousSlots=run.slots.slice();previousResult=!!run.result;
+ };
+ const style=document.createElement('style');
+ style.textContent='@media (prefers-reduced-motion: no-preference){button:not(:disabled){transition:transform 120ms ease,filter 120ms ease}button:not(:disabled):hover{filter:brightness(1.07)}button:not(:disabled):active{transform:scale(.96)}.lineup-slot.empty{transition:border-color 150ms ease}.lineup-slot.empty:hover{border-color:currentColor}}';
+ document.head.appendChild(style);
+})();
