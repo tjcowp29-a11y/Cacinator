@@ -159,7 +159,7 @@ function postseasonJoke(p){
   case 'lukerogers':return 'An absolute force inside. A double-double machine for Tufts.';
   case 'joshuabernstein':return p.year!==2025?'If you squint, he looks a little like Luke Rogers.':'';
   case 'willking':return 'Just an absolute stud.';
-  case 'marcbeginii':return p.year===2023?'Went for 47 points against St. Joe’s (Maine), one shy of the Bates single-game record.':'';
+  case 'marcbeginii':return (p.year===2023?'Went for 47 points against St. Joe’s (Maine), one shy of the Bates single-game record. ':'')+'Now playing at Babson after transferring from Bates.';
   case 'devanwilliams':return 'devgetbusy.';
   case 'scottgyimesi':return 'Generational CAC talent. Now playing professionally for Moy Tolka Rovers in Ireland.';
   case 'henryvetter':return 'Generational CAC talent. Three straight Final Fours at Trinity, now playing professionally for BC Orbi in Georgia.';
@@ -168,16 +168,37 @@ function postseasonJoke(p){
   case 'alexsobel':return 'A CAC legend: 2023 NESCAC Player and Defensive Player of the Year, then on to Division I at Sacred Heart.';
   case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
   case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
+  case 'kylebutler':return 'Back at Colby as an assistant coach for the 2026–27 season.';
   case 'noahtyson':return 'Tyson is now on the other sideline: associate head coach at Wesleyan.';
   default:return '';
  }
 }
+function lineupConnections(players){
+ const notes=[];
+ const joinNames=names=>names.length===1?names[0]:names.length===2?names.join(' and '):names.slice(0,-1).join(', ')+', and '+names[names.length-1];
+ const coaches=[
+  {name:'Kyle Butler',team:'Colby',years:[2026],verb:'coaches',season:' in 2026–27'},
+  {name:'Noah Tyson',team:'Wesleyan',years:[2025,2026],verb:'has coached',season:''},
+  {name:'Nicky Johnson',team:'Wesleyan',years:[2025],verb:'coached',season:' in 2025–26'}
+ ];
+ for(const coach of coaches){
+  if(!players.some(p=>p&&norm(p.name)===norm(coach.name)))continue;
+  const names=players.filter(p=>p&&p.team===coach.team&&coach.years.includes(p.year)&&norm(p.name)!==norm(coach.name)).map(p=>p.name);
+  if(names.length)notes.push('Coach and player, now teammates: '+coach.name+' '+coach.verb+' '+joinNames(names)+' at '+coach.team+coach.season+'.');
+ }
+ if(players.some(p=>p&&['joehoch','josephhoch'].includes(norm(p.name)))&&players.some(p=>p&&norm(p.name)==='ricardonieves')){
+  notes.push('Small world: Joe Hoch was Ricardo Nieves’ assistant strength coach. Now they’re teammates.');
+ }
+ return notes;
+}
 function renderRecap(){
- $('recap').innerHTML=roster().map((p,i)=>{
+ const players=roster(), connections=lineupConnections(players);
+ const connectionRecap=connections.length?'<aside class="recap-joke" style="grid-column:1/-1;margin-top:0"><span>Lineup connection'+(connections.length===1?'':'s')+'</span>'+connections.map(note=>'<p>'+esc(note)+'</p>').join('')+'</aside>':'';
+ $('recap').innerHTML=connectionRecap+players.map((p,i)=>{
   const color=TEAMS[p.team].color, joke=postseasonJoke(p);
   const stats=[['PPG',statAvg(p,'pts')],['RPG',statAvg(p,'reb')],['APG',statAvg(p,'ast')],['TS%',statPct(p.ts)],['MPG',statNum(p.mpg)],['GP',Number.isFinite(p.gp)?String(p.gp):'—']];
   const note=Number.isFinite(p.gp)&&p.gp>0?(Number.isFinite(p.gs)?'Started '+p.gs+' of '+p.gp+' games.':'Appeared in '+p.gp+' games.'):'No official season statistics in the game dataset.';
-  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein'].includes(norm(p.name))?'Cacinator’s take':['marcbeginii','tejasingh','kjneville'].includes(norm(p.name))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
+  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein'].includes(norm(p.name))?'Cacinator’s take':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
  }).join('');
 }
 function isPerfect(r){return !!r&&r.wins===32&&r.losses===0&&r.champion}
