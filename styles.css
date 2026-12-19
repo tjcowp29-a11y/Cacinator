@@ -289,3 +289,25 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9a70
 #prospects .role-button{border-color:var(--pick-bg);text-shadow:0 0 1px currentColor}
 /* Dark secondary lettering needs a light outline on mid-tone primary fills. */
 #prospects .role-button[style]{font-weight:900}
+
+.slot-short,.slot-mini-meta{display:none}
+@media(max-width:720px){
+#challengeMast:not([hidden]){min-height:0;padding:8px 10px;margin-bottom:8px}
+#challengeMast h1{font-size:44px;line-height:1}
+#challengeMast p{display:none}
+.lineup-panel:has(.draft-compact){margin-bottom:8px}
+.lineup-panel:has(.draft-compact) .lineup-header{padding:4px 0;margin-bottom:3px}
+#roster.draft-compact{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px 2px}
+#roster.draft-compact .lineup-slot{min-height:0;min-width:0;padding:4px 1px;gap:2px;border:0;border-radius:5px;justify-content:flex-start}
+#roster.draft-compact .slot-label{font-size:10px;line-height:1.1}
+#roster.draft-compact .slot-initials,#roster.draft-compact .slot-empty-mark{width:34px;height:39px;border-radius:0;clip-path:polygon(24% 0,38% 5%,50% 17%,62% 5%,76% 0,84% 25%,97% 36%,90% 100%,10% 100%,3% 36%,16% 25%);font-size:15px;margin:0;display:grid;place-items:center}
+#roster.draft-compact .slot-name,#roster.draft-compact .filled .slot-meta{display:none}
+#roster.draft-compact .slot-short,#roster.draft-compact .slot-mini-meta{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.15}
+#roster.draft-compact .slot-short{font-weight:800}
+#roster.draft-compact .slot-mini-meta,#roster.draft-compact .empty .slot-meta{font-size:9px}
+#draftPanel .stage-header{margin-bottom:5px;padding:4px 0}
+#draftPanel .draw-card{min-height:76px;margin-bottom:8px;padding:8px}
+#draftPanel .prospect-head{margin-bottom:4px}
+#draftPanel .prospect-head p{display:none}
+#draftPanel .filters{margin-bottom:6px}
+}
