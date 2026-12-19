@@ -262,8 +262,9 @@ function revealSeason(r){
  record.innerHTML='0<span>–</span>0';caption.textContent='SEASON IN PROGRESS';
  hero.classList.add('season-revealing');conf?.classList.add('season-pending');national?.classList.add('season-pending');
  played.forEach(g=>{dots[g.index]?.classList.remove(g.state);dots[g.index]?.classList.add('pending')});
- let threshold=100,previousPhase=0;
- const timings=played.map(g=>{if(g.phaseIndex!==previousPhase){threshold+=90;previousPhase=g.phaseIndex}threshold+=43;return threshold});
+ let threshold=80,previousPhase=0;
+ // Sprint through the regular season, then briefly hesitate on the tournament rounds and final dot.
+ const timings=played.map((g,i)=>{if(g.phaseIndex!==previousPhase){threshold+=65;previousPhase=g.phaseIndex}threshold+=[16,24,30][g.phaseIndex]??30;if(i===played.length-1)threshold+=60;return threshold});
  let start=null,index=0,wins=0,losses=0;
  const valid=()=>record.isConnected&&run.result===r;
  function tick(now){
