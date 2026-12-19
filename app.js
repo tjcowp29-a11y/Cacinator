@@ -183,7 +183,7 @@ function postseasonJoke(p){
   case 'alexlee':return 'Took his talents to Carnegie Mellon as a graduate student in 2026–27, averaging 14.8 PPG through December 5, 2026.';
   case 'alexsobel':return 'A CAC legend: 2023 NESCAC Player and Defensive Player of the Year, then on to Division I at Sacred Heart.';
   case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
-  case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
+  case 'nickyjohnson':return 'A standout player at Wesleyan. Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
   case 'kylebutler':return 'Back at Colby as an assistant coach for the 2026–27 season.';
   case 'noahtyson':return 'Tyson is now on the other sideline: associate head coach at Wesleyan.';
   case 'stephbaxter':return 'Transferred from Bates to Babson, averaging 19.3 PPG and earning NEWMAC Tournament MVP.';
