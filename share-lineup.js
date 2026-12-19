@@ -3,8 +3,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  // Set this to the public Vercel production URL after deploying share-server.
-  const SHARE_ORIGIN = '';
+  // Public personalized card endpoint; the game itself stays on GitHub Pages.
+  const SHARE_ORIGIN = 'https://cacinator.vercel.app/';
   const slots = ['G','G','F','F','C','6th'];
   const colors = {'Amherst':'#633399','Bates':'#881c36','Bowdoin':'#171717','Colby':'#004b91','Conn. College':'#004b76','Hamilton':'#0055a5','Middlebury':'#123e68','Trinity':'#004477','Tufts':'#417fa6','Wesleyan':'#b51232','Williams':'#542785'};
   const clean = (s, max=100) => String(s??'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,max);
@@ -43,8 +43,8 @@
     const url=new URL(location.href);url.hash='lineup='+encode(d);url.search='';return url.toString();
   }
   const rootURL = () => {const u=new URL(location.href);u.hash='';u.search='';return u.toString()};
-  // Keep the long exact-lineup URL available separately. X gets a short, crawlable URL
-  // so the static site's card metadata can be fetched without a large URL fragment.
+  // The share server provides crawler-readable metadata for the exact lineup.
+  // Retain the original static preview fallback if the server is disabled.
   const twitterPage = d => {if(SHARE_ORIGIN)return linkFor(d);const u=new URL(rootURL());u.searchParams.set('share','parquet');return u.toString()};
   const championship = d => /^champion(s)?$/i.test(d.national)||/national champion/i.test(d.national);
   function finishLabel(d) {return championship(d)?'NATIONAL CHAMPIONS':d.national==='Did not qualify'?'MISSED THE NCAA TOURNAMENT':d.national==='Runner-up'?'NATIONAL RUNNER-UP':d.national.replace(/^Eliminated:\s*/i,' NCAA: ').trim().toUpperCase()||'SEASON COMPLETE';}
