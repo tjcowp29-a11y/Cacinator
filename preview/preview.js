@@ -1,0 +1,309 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const TEAMS={
+'Amherst':{abbr:'AMH',color:'#5c368b'},'Bates':{abbr:'BAT',color:'#842641'},'Bowdoin':{abbr:'BOW',color:'#38434e'},'Colby':{abbr:'COL',color:'#24598d'},'Conn. College':{abbr:'CONN',color:'#185882'},'Hamilton':{abbr:'HAM',color:'#21548b'},'Middlebury':{abbr:'MID',color:'#23476e'},'Trinity':{abbr:'TRIN',color:'#174e72'},'Tufts':{abbr:'TUF',color:'#367b9f'},'Wesleyan':{abbr:'WES',color:'#a83443'},'Williams':{abbr:'WIL',color:'#583787'}};
+const YEARS=[2021,2022,2023,2024,2025,2026];
+const SLOTS=[{short:'G',name:'Guard'},{short:'G',name:'Guard'},{short:'F',name:'Forward'},{short:'F',name:'Forward'},{short:'C',name:'Center'},{short:'6',name:'Sixth man'}];
+const byId=new Map(PLAYERS.map(p=>[p.id,p]));
+const key='nescac-dynasty-preview-v1';
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const season=y=>y+'–'+String(y+1).slice(-2);
+const random=arr=>arr[Math.floor(Math.random()*arr.length)];
+const uniform=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+function read(){try{return JSON.parse(localStorage.getItem(key))||{runs:[]}}catch{return {runs:[]}}}
+let saved=read(),run=saved.run,query='',toastTimer;
+saved.runs ||= [];
+function persist(){saved.run=run;try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
+function roster(){return run.slots.map(id=>byId.get(id)||null)}
+function picks(){return roster().filter(Boolean)}
+function pool(d){const names=new Set(picks().map(p=>norm(p.name)));return PLAYERS.filter(p=>p.team===d.team&&p.year===d.year&&!names.has(norm(p.name)))}
+function eligible(p,i){return i===5||(p.eligiblePositions||p.position.split('/')).includes(SLOTS[i].short)}
+function openSlots(){return run.slots.map((id,i)=>id===null?i:null).filter(i=>i!==null)}
+function availableSlots(d=run.draw){const candidates=pool(d);return openSlots().filter(i=>candidates.some(p=>eligible(p,i)))}
+function availableRoles(p){return [...new Set(openSlots().filter(i=>eligible(p,i)).map(i=>SLOTS[i].short))]}
+function drawCandidates(){return Object.keys(TEAMS).flatMap(team=>YEARS.map(year=>({team,year}))).filter(d=>pool(d).length)}
+// Persist a shuffle bag across games. All schools get a turn before the bag
+// refills on unrestricted draws; skip/redraw restrictions may require a fallback.
+function shuffledTeam(available){
+ const schools=Object.keys(TEAMS);
+ if(!saved.teamShuffle||!Array.isArray(saved.teamShuffle.remaining)){
+  const previous=saved.run?.draw?.team;
+  saved.teamShuffle={remaining:schools.filter(t=>t!==previous),last:schools.includes(previous)?previous:null};
+ }
+ const bag=saved.teamShuffle;
+ bag.remaining=[...new Set(bag.remaining)].filter(t=>schools.includes(t));
+ if(!bag.remaining.length)bag.remaining=[...schools];
+ const nonRepeats=available.filter(t=>t!==bag.last);
+ const allowed=nonRepeats.length?nonRepeats:available;
+ const fresh=bag.remaining.filter(t=>allowed.includes(t));
+ const team=random(fresh.length?fresh:allowed);
+ bag.remaining=bag.remaining.filter(t=>t!==team);
+ bag.last=team;
+ return team;
+}
+// Keep the original balanced season weights, conditional on the shuffled school.
+// This preserves equal long-run season odds across the unrestricted school cycles.
+function balancedDraw(ds){
+ const teams=[...new Set(ds.map(d=>d.team))],years=[...new Set(ds.map(d=>d.year))];
+ const a=ds.map(d=>({...d,w:1}));
+ for(let j=0;j<60;j++){
+  for(const t of teams){const row=a.filter(d=>d.team===t),sum=row.reduce((n,d)=>n+d.w,0);for(const d of row)d.w*=1/(teams.length*sum)}
+  for(const y of years){const row=a.filter(d=>d.year===y),sum=row.reduce((n,d)=>n+d.w,0);for(const d of row)d.w*=1/(years.length*sum)}
+ }
+ const team=shuffledTeam(teams), choices=a.filter(d=>d.team===team);
+ let r=Math.random()*choices.reduce((n,d)=>n+d.w,0);
+ const found=choices.find(d=>(r-=d.w)<=0)||choices.at(-1);
+ return {team:found.team,year:found.year};
+}
+function alternatives(kind){return drawCandidates().filter(d=>kind==='team'?d.year===run.draw.year&&d.team!==run.draw.team:d.team===run.draw.team&&d.year!==run.draw.year)}
+function newDraw(kind){
+ const choices=kind?alternatives(kind):drawCandidates();if(!choices.length)return;
+ run.draw=kind==='year'?random(choices):balancedDraw(choices);query='';$('search').value='';persist();
+}
+function makeRun(){clearTimeout(confettiTimer);$('championshipConfetti').hidden=true;$('championshipConfetti').innerHTML='';run={id:Date.now()+'-'+Math.random().toString(36).slice(2),slots:Array(6).fill(null),teamSkips:3,yearChanges:2,draw:null,result:null};newDraw();render()}
+function fit(p,i){const role=SLOTS[i].short;if(eligible(p,i))return 0;if(p.position.includes('F')||role==='F')return 1.5;return 3;}
+function teamRating(){const r=roster();if(r.some(p=>!p))return null;return clamp(Math.round(r.reduce((n,p,i)=>n+(p.ovr-fit(p,i))*(i===5?.5:1),0)/5.5),43,99)}
+function initials(n){return n.split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase()}
+function jersey(p){return JERSEY_NUMBERS[p.id]??initials(p.name)}
+function position(p){if(p.position==='ANY')return 'Any position';const specific={'PG':'PG','Point Guard':'PG','SG':'SG','Shooting Guard':'SG','SF':'SF','Small Forward':'SF','PF':'PF','Power Forward':'PF'};return p.centerCrosslisted?p.eligiblePositions.join('/'):(specific[p.positionDetail]||p.position)}
+function positionSourceLabel(p){return p.positionVerification==='prior-season-team-roster'?'Previous-season roster':p.positionVerification==='team-publication'?'Official team article':p.positionVerification==='user-specified'?'User-specified position':'Official roster'}
+function positionFootnote(p){return p.positionVerification==='prior-season-team-roster'?' · Prior roster':''}
+function shownOVR(p){if(p.unicorn)return p.ovr;return run.result&&!run.result.ratingVersion?(p.ratingOverride==='user-requested'?91:(p.ratingBeforeRotationAdjustment??p.ovr)):p.ovr}
+function renderRoster(){
+ const r=roster(),complete=!!run.result;
+ $('picked').textContent=picks().length+' / 6';
+ $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
+}
+function renderDraft(){
+ const d=run.draw,t=TEAMS[d.team],n=picks().length;
+ $('roundTitle').textContent='Pick '+(n+1)+' of 6';
+ $('steps').innerHTML=Array.from({length:6},(_,i)=>'<span class="step '+(i<n?'done':i===n?'active':'')+'"></span>').join('');
+ $('drawCard').style.setProperty('--team',t.color);$('teamMark').textContent=t.abbr;$('drawTeam').textContent=d.team;$('drawEra').textContent=season(d.year)+(d.year===2026?' · Partial':'');
+ $('skipCount').textContent=run.teamSkips+' left';$('yearCount').textContent=run.yearChanges+' left';
+ $('skipTeam').disabled=run.teamSkips<=0||!alternatives('team').length;$('changeYear').disabled=run.yearChanges<=0||!alternatives('year').length;
+ renderList();
+}
+function renderList(){
+ const all=pool(run.draw),legal=all.filter(p=>availableRoles(p).length>0);
+ const list=legal.filter(p=>!query||norm(p.name).includes(norm(query))).sort((a,b)=>a.name.split(' ').at(-1).localeCompare(b.name.split(' ').at(-1))||a.name.localeCompare(b.name));
+ $('availableCount').textContent=list.length+(list.length===1?' player':' players');
+ $('prospects').innerHTML=list.map(p=>'<div class="player-card role-card"><span class="avatar">'+esc(jersey(p))+'</span><span class="player-info"><span class="p-name">'+esc(p.name)+'</span><span class="p-season">'+esc(position(p))+(p.heightInches?' · '+Math.floor(p.heightInches/12)+'′'+(p.heightInches%12)+'″':'')+positionFootnote(p)+'</span></span><div class="role-actions" aria-label="Draft position for '+esc(p.name)+'">'+availableRoles(p).map(role=>{const label=role==='6'?'6th':role;const name=SLOTS.find(x=>x.short===role).name;return '<button type="button" class="role-button" data-pick="'+esc(p.id)+'" data-role="'+role+'" aria-label="Draft '+esc(p.name)+' as '+name+'">'+label+'</button>'}).join('')+'</div></div>').join('')||'<p class="empty-message">'+(!legal.length?'No eligible players for remaining slots. Use the free redraw below.':'No matching players.')+'</p>';
+ $('freeRedraw').hidden=legal.length!==0;
+ const source=all.find(p=>p.source)?.source,rs=all.find(p=>p.positionVerification==='team-roster'&&p.positionSource)?.positionSource;
+ $('sourceLine').innerHTML=(source?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">Official season stats</a>':'')+(rs?' · <a href="'+esc(rs)+'" target="_blank" rel="noopener noreferrer">Official team roster</a>':'');
+}
+function selectPlayer(id,role){
+ const i=openSlots().find(i=>SLOTS[i].short===role);
+ if(run.result||i===undefined||!pool(run.draw).some(p=>p.id===id&&eligible(p,i)))return;
+ const p=byId.get(id);run.slots[i]=id;
+ const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
+ if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
+ else{newDraw();render();notify(p.name+' drafted as '+SLOTS[i].name);}
+ if(rare)$('stewartDialog').showModal();
+ if(isPerfect(run.result)){if(rare)$('stewartDialog').addEventListener('close',celebratePerfect,{once:true});else celebratePerfect();}
+}
+// Draft strength is the main determinant. Only close matchups have uncertain outcomes.
+function playGame(rating,difficulty,variation=1.5){
+ return rating>=difficulty+uniform(-variation,variation);
+}
+function finishGame(){
+ const rating=teamRating();
+ const phases=[];
+ const regularSchedule=[64,68,72,76,80,84,66,71,75,78,82,90,67,70,74,77,81,83,85,69,73,79,91.5];
+ const regular=regularSchedule.map((difficulty,i)=>({label:'Game '+(i+1),win:playGame(rating,difficulty,difficulty>=90?3.5:1.5)}));
+ // Perfect seasons demand depth: all six players must be at least 80 OVR.
+ if(roster().some(p=>p.ovr<80)&&regular.every(g=>g.win))regular[regularSchedule.indexOf(Math.max(...regularSchedule))].win=false;
+ phases.push({name:'Regular season',games:regular});
+ const regularWins=regular.filter(g=>g.win).length;
+ const conf=[];let confAlive=regularWins>=11;
+ const conferenceRounds=['Quarterfinal','Semifinal','NESCAC final'];
+ for(let i=0;i<3;i++){const win=confAlive?playGame(rating,[78,82,87.5][i],i===2?2.5:1.5):null;conf.push({label:conferenceRounds[i],win});if(win!==true)confAlive=false}
+ phases.push({name:'NESCAC tournament',games:conf});
+ const confChamp=conf.every(g=>g.win===true);const confWins=conf.filter(g=>g.win===true).length;
+ let ncaaAlive=confChamp||regularWins+confWins>=16;
+ const nationals=[];const nationalRounds=['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','National final'];
+ for(let i=0;i<6;i++){const win=ncaaAlive?playGame(rating,[78,81,84,88,91.5,93.5][i],i>=4?4:i===3?2.5:1.5):null;nationals.push({label:nationalRounds[i],win});if(win!==true)ncaaAlive=false}
+ phases.push({name:'National tournament',games:nationals});
+ const all=phases.flatMap(p=>p.games);
+ const wins=all.filter(g=>g.win===true).length,losses=all.filter(g=>g.win===false).length;
+ return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v5',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
+}
+function saveResult(){if(saved.runs.some(r=>r.id===run.id))return;saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);}
+function postseasonResult(phase, champion){
+ if(champion)return 'Champion';
+ const game=phase?.games?.find(g=>g.win===false);
+ if(!game)return 'Did not qualify';
+ if(game.label==='National final'||game.label==='NESCAC final')return 'Runner-up';
+ return 'Eliminated: '+game.label;
+}
+// All player statistics are historical season averages, never simulated box scores.
+function statAvg(p,field){return Number.isFinite(p[field])&&Number.isFinite(p.gp)&&p.gp>0?(p[field]/p.gp).toFixed(1):'—'}
+function statNum(v){return Number.isFinite(v)?v.toFixed(1):'—'}
+function statPct(v){return Number.isFinite(v)?(v*100).toFixed(1)+'%':'—'}
+function postseasonJoke(p){
+ switch(norm(p.name)){
+  case 'kubacwalina':return p.year===2025?'Offensive threat.':'';
+  case 'dancivello':return p.year===2025?'Per D3boards, Civello entered the transfer portal after the season. Apparently the postgame handshake line led straight there.':'';
+  case 'raycuevas':return p.year===2025?'Per D3boards, Cuevas entered the transfer portal after the season. The coaching staff barely had time to put the jerseys away.':'';
+  case 'hankmorgan':return p.year===2024?'From Hamilton to the NBA G League, playing for the Salt Lake City Stars and Maine Celtics.':'';
+  case 'sampeek':return 'From Wesleyan to Stetson to the NBA G League. Good luck replacing him.';
+  case 'drewlazarre':return 'Steals every pass. 2026 NESCAC Defensive Player of the Year.';
+  case 'danasmith':return 'An incredible defender. 2024 NESCAC Defensive Player of the Year.';
+  case 'eliasespinosa':return 'Ethical buckets only.';
+  case 'jarrelokorougo':return 'Tween, middy, repeat.';
+  case 'grantrobinson':return 'Does a little bit of everything. A really good all-around player.';
+  case 'tejasingh':return p.year===2023?'Torched St. John Fisher for 38 points, including eight threes.':'';
+  case 'tristandavis':return 'A strong, physical player who brings real consistency to the lineup.';
+  case 'kjneville':return '2025–26 NESCAC Rookie of the Year.';
+  case 'lukerogers':return 'An absolute force inside. A double-double machine for Tufts.';
+  case 'joshuabernstein':return p.year!==2025?'If you squint, he looks a little like Luke Rogers.':'';
+  case 'willking':return 'Just an absolute stud.';
+  case 'marcbeginii':return (p.year===2023?'Went for 47 points against St. Joe’s (Maine), one shy of the Bates single-game record. ':'')+'Now playing at Babson after transferring from Bates.';
+  case 'devanwilliams':return 'devgetbusy.';
+  case 'scottgyimesi':return 'Generational CAC talent. Now playing professionally for Moy Tolka Rovers in Ireland.';
+  case 'henryvetter':return 'Generational CAC talent. Three straight Final Fours at Trinity, now playing professionally for BC Orbi in Georgia.';
+  case 'shaneregan':return 'Took his talents to the UAA and was a stud at UChicago: 19.4 PPG, 5.3 APG and First Team All-Region in 2025–26.';
+  case 'alexlee':return 'Took his talents to Carnegie Mellon as a graduate student in 2026–27.';
+  case 'alexsobel':return 'A CAC legend: 2023 NESCAC Player and Defensive Player of the Year, then on to Division I at Sacred Heart.';
+  case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
+  case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
+  case 'kylebutler':return 'Back at Colby as an assistant coach for the 2026–27 season.';
+  case 'noahtyson':return 'Tyson is now on the other sideline: associate head coach at Wesleyan.';
+  default:return '';
+ }
+}
+function lineupConnections(players){
+ const notes=[];
+ const joinNames=names=>names.length===1?names[0]:names.length===2?names.join(' and '):names.slice(0,-1).join(', ')+', and '+names[names.length-1];
+ const coaches=[
+  {name:'Kyle Butler',team:'Colby',years:[2026],verb:'coaches',season:' in 2026–27'},
+  {name:'Noah Tyson',team:'Wesleyan',years:[2025,2026],verb:'has coached',season:''},
+  {name:'Nicky Johnson',team:'Wesleyan',years:[2025],verb:'coached',season:' in 2025–26'}
+ ];
+ for(const coach of coaches){
+  if(!players.some(p=>p&&norm(p.name)===norm(coach.name)))continue;
+  const names=players.filter(p=>p&&p.team===coach.team&&coach.years.includes(p.year)&&norm(p.name)!==norm(coach.name)).map(p=>p.name);
+  if(names.length)notes.push('Coach and player, now teammates: '+coach.name+' '+coach.verb+' '+joinNames(names)+' at '+coach.team+coach.season+'.');
+ }
+ if(players.some(p=>p&&['joehoch','josephhoch'].includes(norm(p.name)))&&players.some(p=>p&&norm(p.name)==='ricardonieves')){
+  notes.push('Small world: Joe Hoch was Ricardo Nieves’ assistant strength coach. Now they’re teammates.');
+ }
+ return notes;
+}
+function renderRecap(){
+ const players=roster(), connections=lineupConnections(players);
+ const connectionRecap=connections.length?'<aside class="recap-joke" style="grid-column:1/-1;margin-top:0"><span>Lineup connection'+(connections.length===1?'':'s')+'</span>'+connections.map(note=>'<p>'+esc(note)+'</p>').join('')+'</aside>':'';
+ $('recap').innerHTML=connectionRecap+players.map((p,i)=>{
+  const color=TEAMS[p.team].color, joke=postseasonJoke(p);
+  const stats=[['PPG',statAvg(p,'pts')],['RPG',statAvg(p,'reb')],['APG',statAvg(p,'ast')],['TS%',statPct(p.ts)],['MPG',statNum(p.mpg)],['GP',Number.isFinite(p.gp)?String(p.gp):'—']];
+  const note=Number.isFinite(p.gp)&&p.gp>0?(Number.isFinite(p.gs)?'Started '+p.gs+' of '+p.gp+' games.':'Appeared in '+p.gp+' games.'):'No official season statistics in the game dataset.';
+  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['kubacwalina','willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein'].includes(norm(p.name))?'Player notes':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
+ }).join('');
+}
+function isPerfect(r){return !!r&&r.wins===32&&r.losses===0&&r.champion}
+let confettiTimer;
+function celebratePerfect(){
+ if(!isPerfect(run.result))return;
+ const layer=$('championshipConfetti'),hero=$('resultHero');
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ clearTimeout(confettiTimer);
+ hero.classList.add('perfect-celebrate');
+ const colors=['#eacb71','#f7f6e8','#c34c2f','#306baa','#b8d0ab','#f49c5d'];
+ layer.innerHTML=Array.from({length:72},(_,i)=>'<i style="--x:'+((i*71)%101)+'%;--drift:'+((i*43)%301-150)+'px;--size:'+(6+i%6)+'px;--duration:'+(2.1+(i%11)*.11)+'s;--delay:'+((i*17)%70/100)+'s;--spin:'+((i%2?1:-1)*(360+i*13))+'deg;--confetti:'+colors[i%colors.length]+'"></i>').join('');
+ layer.hidden=false;
+ confettiTimer=setTimeout(()=>{layer.hidden=true;layer.innerHTML='';hero.classList.remove('perfect-celebrate')},4300);
+}
+function renderResults(){
+ const r=run.result,perfect=isPerfect(r);
+ const conf=postseasonResult(r.phases.find(p=>p.name==='NESCAC tournament'),r.confChamp);
+ const nationals=postseasonResult(r.phases.find(p=>p.name==='National tournament'),r.champion);
+ $('resultHero').className='results-hero'+(r.champion?' champion':'')+(perfect?' perfect':'');
+ $('resultHero').innerHTML='<span class="result-caption">'+(perfect?'PERFECT NATIONAL CHAMPIONS':r.champion?'NATIONAL CHAMPIONS':'FINAL RECORD')+'</span><div id="finalRecord" class="final-record">'+r.wins+'<span>–</span>'+r.losses+'</div>'+(perfect?'<h2>Undefeated. National champions.</h2>':r.champion?'<h2>National champions!</h2>':'')+(perfect?'<div class="championship-trophy" aria-hidden="true"><div class="trophy-glow"></div><div class="trophy-handles"></div><div class="trophy-cup"><span>32–0</span></div><div class="trophy-stem"></div><div class="trophy-base"></div></div>':'');
+ $('summary').innerHTML='<div><span>Team OVR</span><strong id="teamOVR">'+r.rating+'</strong></div><div><span>NESCAC tournament</span><strong class="postseason-result '+(r.confChamp?'won-title':'')+'">'+esc(conf)+'</strong></div><div><span>National tournament</span><strong class="postseason-result '+(r.champion?'won-title':'')+'">'+esc(nationals)+'</strong></div>';
+}
+function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('resultsPanel').hidden=!run.result;$('resultScoreboard').hidden=!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderRecap()}else{$('recap').innerHTML='';renderDraft()}}
+function notify(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').classList.add('visible');toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2600)}
+function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+new Date(r.date).toLocaleDateString()+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
+$('skipTeam').addEventListener('click',()=>{if(run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
+$('changeYear').addEventListener('click',()=>{if(run.result||run.yearChanges<=0||!alternatives('year').length)return;run.yearChanges--;newDraw('year');render()});
+$('search').addEventListener('input',e=>{query=e.target.value;renderList()});
+$('prospects').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)selectPlayer(b.dataset.pick,b.dataset.role)});
+$('freeRedraw').addEventListener('click',()=>{if(run.result||availableSlots().length)return;const valid=drawCandidates().filter(d=>availableSlots(d).length);if(!valid.length)return;run.draw=balancedDraw(valid);query='';$('search').value='';persist();render()});
+$('newDraft').addEventListener('click',()=>{if(!run.result&&picks().length&&!confirm('Start a new game? Your unfinished draft will be replaced.'))return;makeRun()});
+$('playAgain').addEventListener('click',()=>{makeRun();window.scrollTo({top:0,behavior:'smooth'})});
+$('shareRun').addEventListener('click',async()=>{const r=run.result;const message='Cacinator | '+r.wins+'–'+r.losses+' | '+r.rating+' OVR'+' | NCAA: '+postseasonResult(r.phases.find(p=>p.name==='National tournament'),r.champion)+'\n'+roster().map((p,i)=>SLOTS[i].short+' '+p.name+' ('+p.team+' '+season(p.year)+') — '+shownOVR(p)).join('\n')+'\n'+location.href;try{await navigator.clipboard.writeText(message);notify('Result copied.')}catch{notify('Could not copy result.')}});
+$('help').addEventListener('click',()=>$('helpDialog').showModal());$('history').addEventListener('click',showHistory);$('ratings').addEventListener('click',()=>$('ratingsDialog').showModal());
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
+if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.every(id=>id===null||byId.has(id))||!TEAMS[run.draw.team])makeRun();else render();
+
+
+/* Draft motion: presentation only; never changes draw or simulation state. */
+(()=>{
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motion=(el,frames,options)=>{if(el&&!reduced()&&el.animate){for(const a of el.getAnimations())if(a.id==='draft-motion')a.cancel();const a=el.animate(frames,options);a.id='draft-motion';}};
+ const timing={duration:600,easing:'cubic-bezier(.2,.75,.25,1)'};
+ let previousTeam=$('drawTeam').textContent,previousEra=$('drawEra').textContent;
+ let previousSlots=run.slots.slice(),previousResult=!!run.result;
+ const originalRender=render;
+ render=function(){
+   originalRender();
+   const team=$('drawTeam').textContent,era=$('drawEra').textContent;
+   if(!run.result){
+     if(team!==previousTeam){
+       motion($('teamMark'),[{transform:'translateX(-12px) rotate(-9deg) scale(.85)',opacity:.25},{transform:'none',opacity:1}],timing);
+       motion($('drawTeam'),[{transform:'translateX(12px)',opacity:0},{transform:'none',opacity:1}],timing);
+     }
+     if(era!==previousEra)motion($('drawEra'),[{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{...timing,duration:450});
+     if(team!==previousTeam||era!==previousEra)motion($('prospects'),[{transform:'translateY(7px)',opacity:.35},{transform:'none',opacity:1}],timing);
+   }
+   run.slots.forEach((id,i)=>{if(id&&id!==previousSlots[i])motion($('roster').children[i],[{transform:'scale(.88)',opacity:.45},{transform:'scale(1.045)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:600,easing:'ease-out'});});
+   if(run.result&&!previousResult){
+     motion($('resultHero'),[{transform:'translateY(10px)',opacity:.3},{transform:'none',opacity:1}],{duration:700,easing:'ease-out'});
+     const record=$('finalRecord'),r=run.result;
+     if(record&&!reduced()){
+       const start=performance.now();
+       const tick=now=>{if(!record.isConnected||run.result!==r)return;const t=Math.min(1,(now-start)/1500);const progress=1-Math.pow(1-t,2);record.innerHTML=Math.floor(r.wins*progress)+'<span>–</span>'+Math.floor(r.losses*progress);if(t<1)requestAnimationFrame(tick);};
+       requestAnimationFrame(tick);
+     }
+   }
+   previousTeam=team;previousEra=era;previousSlots=run.slots.slice();previousResult=!!run.result;
+ };
+ const style=document.createElement('style');
+ style.textContent='@media (prefers-reduced-motion: no-preference){button:not(:disabled){transition:transform 220ms ease,filter 220ms ease}button:not(:disabled):hover{filter:brightness(1.07)}button:not(:disabled):active{transform:scale(.96)}.lineup-slot.empty{transition:border-color 150ms ease}.lineup-slot.empty:hover{border-color:currentColor}}';
+ document.head.appendChild(style);
+})();
+
+/* Arcade presentation layer; no rating or simulation changes. */
+(()=>{
+ const colors={'Amherst':'#6335a5','Bates':'#a51e40','Bowdoin':'#20232b','Colby':'#1754c8','Conn. College':'#00618b','Hamilton':'#17499d','Middlebury':'#17456e','Trinity':'#17466b','Tufts':'#236da7','Wesleyan':'#bd203b','Williams':'#6536a0'};
+ function tint(el,n){
+  if(!el||!Number.isFinite(n))return;
+  const pair=n>=95?['#e7c77d','#493500']:n>=90?['#245b40','#fff']:n>=85?['#d3e4bc','#203a0d']:n>=80?['#35618c','#fff']:n>=75?['#d5deed','#26344d']:n>=70?['#edc8a0','#563000']:['#b92d3c','#fff'];
+  el.style.setProperty('--rating-bg',pair[0]);el.style.setProperty('--rating-fg',pair[1]);el.classList.toggle('rating-elite',n>=95);
+ }
+ const prior=render;
+ function decorate(){
+  if(!run.result){const c=colors[run.draw.team]||TEAMS[run.draw.team].color;$('drawCard').style.setProperty('--team',c);$('draftPanel').style.setProperty('--draw-accent',c);}
+  const eligibleSlots=run.result?[]:availableSlots();
+  roster().forEach((p,i)=>{const el=$('roster').children[i];if(!el)return;el.classList.toggle('eligible-slot',!p&&eligibleSlots.includes(i));if(p){el.style.setProperty('--slot-team',colors[p.team]||TEAMS[p.team].color);el.classList.toggle('rare-slot',!!p.unicorn||(norm(p.name)==='davidstewart'&&p.team==='Colby'));if(run.result)tint(el.querySelector('.slot-ovr'),shownOVR(p));}});
+  if(run.result){document.querySelectorAll('#recap .recap-rating').forEach((el,i)=>{const p=roster()[i];if(p)tint(el,shownOVR(p));});tint($('teamOVR'),run.result.rating);}
+ }
+ render=function(){prior();decorate();};
+ decorate();
+})();
+
+/* Preview-only layout and feedback. */
+(()=>{
+const lineup=document.querySelector('.lineup-panel'), draft=$('draftPanel'), anchor=document.querySelector('.prospect-head');
+const prior=render;
+let last=run.slots.slice();
+function layout(){
+ if(run.result){$('resultLineup').append(lineup)}else{draft.insertBefore(lineup,anchor)}
+ const added=run.slots.findIndex((id,i)=>id&&id!==last[i]);
+ if(added>=0){const el=$('roster').children[added];el.classList.add('fresh-pick');if(!run.result)notify('Drafted '+roster()[added].name);}
+ last=run.slots.slice();
+}
+render=function(){prior();layout()};layout();
+})();
