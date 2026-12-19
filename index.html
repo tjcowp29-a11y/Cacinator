@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111924"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111924"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="stylesheet" href="styles.css">
+<!-- Cacinator social preview and browser icon -->
+<link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cacinator | 32–0 NESCAC Challenge">
+<meta property="og:description" content="Six picks. One national championship. Draft your NESCAC basketball lineup and chase 32–0.">
+<meta property="og:url" content="https://tjcowp29-a11y.github.io/Cacinator/">
+<meta property="og:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cacinator 32–0 NESCAC basketball draft challenge">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cacinator | 32–0 NESCAC Challenge">
+<meta name="twitter:description" content="Six picks. One national championship. Draft your NESCAC basketball lineup and chase 32–0.">
+<meta name="twitter:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-card.png">
+<meta name="twitter:image:alt" content="Cacinator 32–0 NESCAC basketball draft challenge">
+</head>
 <body><header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark conference-mark">C<span>.</span></span><div><strong>CACI<b>NATOR</b></strong><small>NEW ENGLAND SMALL COLLEGE BASKETBALL</small></div></a><nav><button id="help" class="nav-button">How to play</button><button id="history" class="nav-button">My runs</button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
 <main class="shell challenge-shell">
 <section class="mast challenge-mast"><div><h1>32<span class="dash">–</span><em>0</em></h1><p>Six picks. One national championship.</p></div><button class="secondary" id="newDraft">New game</button></section>
@@ -14,21 +31,13 @@
 <section id="resultsPanel" class="main-panel results-challenge" hidden>
 <div class="results-hero" id="resultHero"></div>
 <div class="result-summary" id="summary"></div>
-<div class="result-actions"><button class="primary" id="playAgain">Play again</button><button class="secondary" id="shareRun">Copy result</button></div>
+<div class="result-actions"><button class="primary" id="playAgain">Play again</button><button class="secondary" id="shareRun">Share my lineup</button></div>
 </section>
-<footer><span>2021–22 to 2026–27 · All 11 schools</span><button id="ratings" class="text-button">><span>Independent fan challenge · Not affiliated with the NESCAC.</span></footer>
+<footer><span>2021–22 to 2026–27 · All 11 schools</span><button id="ratings" class="text-button">><span>Independent fan challenge · Not affiliated with the NESCAC.</span></button></footer>
 </main>
 <dialog id="helpDialog"><button class="close" data-close="helpDialog" aria-label="Close">×</button><h2>How to play</h2><ol><li>Draw a random school and season. Schools cycle through a shuffled pool to prevent repeats; season odds stay balanced.</li><li>Every player who can fit an open lineup slot is listed. Click the G, F, C or 6th button next to his name to draft him immediately. Once a position is filled, its button disappears. The sixth man can play any position.</li><li>Use up to three team skips and two year changes per game. If a draw has no eligible player for any open position, you get a free replacement.</li><li>After your sixth pick, see your ratings, final record, and national tournament result automatically. Can you go undefeated and win it all? A perfect 32–0 season requires all six players to be at least 80 OVR.</li></ol><p>All overalls remain hidden until the final result.</p><button class="primary wide" data-close="helpDialog">Let's draft</button></dialog>
 <dialog id="ratingsDialog"><button class="close" data-close="ratingsDialog" aria-label="Close">×</button><h2>Ratings and data</h2><p>Custom game ratings, not official ratings. Scoring production and relative shooting efficiency, playmaking, rebounding, steals, blocks, turnovers and playing time are combined. 
-<script src="players.js"></script><script src="app.js"></script></body></html>
-<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script>
-async function downloadCard() {
-  const node = document.getElementById('share-card');
-  const dataUrl = await htmlToImage.toPng(node);
-  const link = document.createElement('a');
-  link.download = 'cacinator-result.png';
-  link.href = dataUrl;
-  link.click();
-}
-</script>
+</p><button class="primary wide" data-close="ratingsDialog">Back</button></dialog>
+<dialog id="historyDialog"><button class="close" data-close="historyDialog" aria-label="Close">×</button><h2>Your completed games</h2><div id="historyContent"></div><button class="primary wide" data-close="historyDialog">Back</button></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="players.js"></script><script src="app.js"></script><script src="share-lineup.js?v=1"></script></body></html>
