@@ -160,7 +160,7 @@ function postseasonJoke(p){
   case 'sampeek':return 'From Wesleyan to Stetson to the NBA G League. Good luck replacing him.';
   case 'dylanthoerner':return 'Went on to play at UC Irvine after Tufts.';
   case 'davidmurray':return 'Went on to play at Merrimack after his time at Connecticut College.';
-  case 'alexstoddard':return 'Off the court, Stoddard is a producer.';
+  case 'alexstoddard':return 'Transferred from Williams to Babson, averaging 10.5 PPG and making 53 three-pointers. Off the court, Stoddard is a producer.';
   case 'afamdiachufusi':return 'Achufusi now works in the NBA.';
   case 'jadenbobbett':return 'Went to LSU after his time at Middlebury.';
   case 'drewlazarre':return 'Steals every pass. 2026 NESCAC Defensive Player of the Year.';
@@ -179,12 +179,17 @@ function postseasonJoke(p){
   case 'scottgyimesi':return 'Generational CAC talent. Now playing professionally for Moy Tolka Rovers in Ireland.';
   case 'henryvetter':return 'Generational CAC talent. Three straight Final Fours at Trinity, now playing professionally for BC Orbi in Georgia.';
   case 'shaneregan':return 'Took his talents to the UAA and was a stud at UChicago: 19.4 PPG, 5.3 APG and First Team All-Region in 2025–26.';
-  case 'alexlee':return 'Took his talents to Carnegie Mellon as a graduate student in 2026–27.';
+  case 'alexlee':return 'Took his talents to Carnegie Mellon as a graduate student in 2026–27, averaging 14.8 PPG through December 5, 2026.';
   case 'alexsobel':return 'A CAC legend: 2023 NESCAC Player and Defensive Player of the Year, then on to Division I at Sacred Heart.';
   case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
   case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
   case 'kylebutler':return 'Back at Colby as an assistant coach for the 2026–27 season.';
   case 'noahtyson':return 'Tyson is now on the other sideline: associate head coach at Wesleyan.';
+  case 'stephbaxter':return 'Transferred from Bates to Babson, averaging 19.3 PPG and earning NEWMAC Tournament MVP.';
+  case 'cooperwirkala':return 'Stayed in Waterville after Colby, leading Thomas College with 14.4 PPG.';
+  case 'jarronflynn':return 'Transferred from Connecticut College to Springfield and became a key starter.';
+  case 'prestonmaccoux':return 'After Wesleyan, averaged 9.3 PPG and shot 43.2% from three at Case Western Reserve, reaching the Sweet Sixteen.';
+  case 'griffinkornaker':return 'After Middlebury, set a Case Western Reserve single-season school record with 171 assists.';
   default:return '';
  }
 }
@@ -213,7 +218,7 @@ function renderRecap(){
   const color=TEAMS[p.team].color, joke=postseasonJoke(p);
   const stats=[['PPG',statAvg(p,'pts')],['RPG',statAvg(p,'reb')],['APG',statAvg(p,'ast')],['TS%',statPct(p.ts)],['MPG',statNum(p.mpg)],['GP',Number.isFinite(p.gp)?String(p.gp):'—']];
   const note=Number.isFinite(p.gp)&&p.gp>0?(Number.isFinite(p.gs)?'Started '+p.gs+' of '+p.gp+' games.':'Appeared in '+p.gp+' games.'):'No official season statistics in the game dataset.';
-  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['kubacwalina','willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein'].includes(norm(p.name))?'Player notes':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii','davidmurray','alexstoddard','afamdiachufusi','jadenbobbett','dylanthoerner'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
+  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['kubacwalina','willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein'].includes(norm(p.name))?'Player notes':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii','davidmurray','alexstoddard','afamdiachufusi','jadenbobbett','dylanthoerner','stephbaxter','cooperwirkala','jarronflynn','prestonmaccoux','griffinkornaker'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
  }).join('');
 }
 function isPerfect(r){return !!r&&r.wins===32&&r.losses===0&&r.champion}
