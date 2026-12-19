@@ -314,8 +314,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9a70
 
 /* Classic parquet arena */
 :root{--parquet:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%2060%2060%22%3E%3Crect%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22%23d9b37e%22%2F%3E%3Cpath%20d%3D%22M0%200H30V30H0ZM30%2030H60V60H30Z%22%20fill%3D%22%23e5c493%22%2F%3E%3Cpath%20d%3D%22M0%206H30M0%2012H30M0%2018H30M0%2024H30M30%2036H60M30%2042H60M30%2048H60M30%2054H60M36%200V30M42%200V30M48%200V30M54%200V30M6%2030V60M12%2030V60M18%2030V60M24%2030V60%22%20stroke%3D%22%2379552d%22%20opacity%3D%22.25%22%20stroke-width%3D%22.7%22%2F%3E%3Cpath%20d%3D%22M30%200V60M0%2030H60M0%200H60V60H0Z%22%20fill%3D%22none%22%20stroke%3D%22%2379552d%22%20opacity%3D%22.35%22%20stroke-width%3D%22.5%22%2F%3E%3C%2Fsvg%3E")}
-body:has(#draftPanel:not([hidden])){background-color:#d9b37e;background-image:var(--parquet);background-size:120px 120px}
-body:has(#draftPanel:not([hidden])) .top{background:#19241f;border-bottom-color:#b99b61}
+body{background-color:#d9b37e;background-image:var(--parquet);background-size:120px 120px}
+body .top{background:#19241f;border-bottom-color:#b99b61}
 body:has(#draftPanel:not([hidden])) .challenge-mast{background:#fff7e8e8;border-radius:12px}
 body:has(#draftPanel:not([hidden])) .lineup-header{background:#fff7e8e8;border-radius:8px;padding:6px 10px}
 #roster.draft-compact{background-color:#d9b37e;background-image:var(--parquet);background-size:120px 120px}
