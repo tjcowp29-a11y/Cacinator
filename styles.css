@@ -325,3 +325,9 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:#fff7e8e8;border-r
 .draft-jersey{display:block;width:54px;height:65px;filter:drop-shadow(0 2px 1px #47331e55);flex-shrink:0}
 #roster.draft-compact .filled .slot-initials{display:none}
 @media(max-width:720px){#roster.draft-compact .draft-jersey{width:38px;height:46px;max-width:100%}#roster.draft-compact .slot-empty-mark{height:46px;width:38px}#roster.draft-compact .slot-short{font-size:10px}}
+
+/* Restore contrast and let parquet show through the lineup heading. */
+body:has(#draftPanel:not([hidden])) .challenge-mast{background:#19241f;color:#fffaf0}
+#challengeMast h1{color:#fffaf0}#challengeMast h1 em{color:#e4c78c}#challengeMast h1 .dash{color:#c1c9bd}
+body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:#19241f}
+.lineup-header h2,.lineup-header .muted{color:#19241f}
