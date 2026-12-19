@@ -3,24 +3,27 @@
 <!-- Cacinator social preview and browser icon -->
 <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
+<link rel="canonical" href="https://tjcowp29-a11y.github.io/Cacinator/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Cacinator">
 <meta property="og:title" content="Cacinator | 32–0 NESCAC Challenge">
 <meta property="og:description" content="Draft six players. Run the table. Draft your NESCAC basketball lineup and chase 32–0.">
 <meta property="og:url" content="https://tjcowp29-a11y.github.io/Cacinator/">
-<meta property="og:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-card.png">
+<meta property="og:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-parquet-card.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cacinator 32–0 NESCAC basketball draft challenge">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Cacinator | 32–0 NESCAC Challenge">
 <meta name="twitter:description" content="Draft six players. Run the table. Draft your NESCAC basketball lineup and chase 32–0.">
-<meta name="twitter:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-card.png">
+<meta name="twitter:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-parquet-card.png">
 <meta name="twitter:image:alt" content="Cacinator 32–0 NESCAC basketball draft challenge">
-<style>.mobile-replay{display:none}@media(max-width:720px){.mobile-replay{display:block;width:100%;min-height:52px;margin:0 0 18px;border-radius:12px;font-size:17px;font-weight:800}}</style></head>
+<style>.mobile-result-actions{display:none}@media(max-width:720px){.mobile-result-actions{display:flex;gap:8px;margin:10px 0 18px}.mobile-result-actions button{flex:1;min-width:0;min-height:52px;border-radius:12px;font-size:15px;font-weight:800;padding:8px 6px}.mobile-result-actions .secondary{background:#19241f;color:#fffaf0;border-color:#19241f}}</style></head>
 <body><header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark" aria-hidden="true"><img src="favicon-48.png" alt=""></span><div><strong>CACINATOR<span>.</span></strong><small>NESCAC BASKETBALL</small></div></a><nav><button id="help" class="nav-button">How to play</button><button id="history" class="nav-button">My runs</button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
 <main class="shell challenge-shell">
 <section class="mast challenge-mast" id="challengeMast"><div class="court-art" aria-hidden="true"><span class="court-key court-key-left"></span><span class="court-key court-key-right"></span></div><div class="scoreboard-copy"><h1>32<span class="dash">–</span><em>0</em></h1><p>Draft six players. Run the table.</p></div><button class="secondary" id="newDraft">New game</button></section>
-<section id="resultScoreboard" class="finished-scoreboard" hidden aria-label="Final record"><div class="results-hero" id="resultHero"></div><div class="result-summary" id="summary"></div><button type="button" class="primary mobile-replay" id="mobileReplay">Play again ↻</button></section>
+<section id="resultScoreboard" class="finished-scoreboard" hidden aria-label="Final record"><div class="results-hero" id="resultHero"></div><div class="result-summary" id="summary"></div><div class="mobile-result-actions"><button type="button" class="primary" id="mobileReplay">Play again ↻</button><button type="button" class="secondary" id="mobileShare">Share lineup</button></div></section>
 <section class="lineup-panel" aria-label="Your lineup"><div class="lineup-header"><h2>Your lineup</h2><span id="picked" class="muted">0 / 6</span></div><div id="roster" class="lineup-board"></div></section>
 <section class="main-panel draft-challenge" id="draftPanel">
 <div class="stage-header"><h2 id="roundTitle">Pick 1 of 6</h2><div id="steps" class="steps"></div></div>
@@ -45,4 +48,4 @@
 <button type="button" class="unicorn-continue" data-close="stewartDialog">Continue draft</button></dialog>
 <div id="championshipConfetti" class="championship-confetti" aria-hidden="true" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="players.js?v=elite-ratings-20261219"></script><script src="jersey-numbers.js?v=fieldhouse-20261219"></script><script src="app.js?v=career-notes-20261219"></script><script src="share-lineup.js?v=1"></script><script>document.getElementById("mobileReplay").addEventListener("click",()=>document.getElementById("playAgain").click());</script></body></html>
+<script src="players.js?v=elite-ratings-20261219"></script><script src="jersey-numbers.js?v=fieldhouse-20261219"></script><script src="app.js?v=career-notes-share-20261219"></script><script src="share-lineup.js?v=parquet-x-20261219"></script><script>document.getElementById("mobileReplay").addEventListener("click",()=>document.getElementById("playAgain").click());document.getElementById("mobileShare").addEventListener("click",()=>document.getElementById("shareRun").click());</script></body></html>

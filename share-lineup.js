@@ -4,7 +4,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const slots = ['G','G','F','F','C','6th'];
-  const colors = {'Amherst':'#7252a8','Bates':'#9e3854','Bowdoin':'#717b83','Colby':'#3975b3','Conn. College':'#337cae','Hamilton':'#3066a5','Middlebury':'#3a6090','Trinity':'#28618b','Tufts':'#519bbb','Wesleyan':'#bd4c5a','Williams':'#7452a9'};
+  const colors = {'Amherst':'#633399','Bates':'#881c36','Bowdoin':'#171717','Colby':'#004b91','Conn. College':'#004b76','Hamilton':'#0055a5','Middlebury':'#123e68','Trinity':'#004477','Tufts':'#417fa6','Wesleyan':'#b51232','Williams':'#542785'};
   const clean = (s, max=100) => String(s??'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,max);
   const readText = el => clean(el?.textContent, 140);
   const rating = s => /^\d{1,3}/.test(s||'') ? Math.min(100, Number(String(s).match(/^\d{1,3}/)[0])) : null;
@@ -40,6 +40,9 @@
     const url=new URL(location.href);url.hash='lineup='+encode(d);url.search='';return url.toString();
   }
   const rootURL = () => {const u=new URL(location.href);u.hash='';u.search='';return u.toString()};
+  // Keep the long exact-lineup URL available separately. X gets a short, crawlable URL
+  // so the static site's card metadata can be fetched without a large URL fragment.
+  const twitterPage = () => {const u=new URL(rootURL());u.searchParams.set('share','parquet');return u.toString()};
   const championship = d => /^champion(s)?$/i.test(d.national)||/national champion/i.test(d.national);
   function finishLabel(d) {return championship(d)?'NATIONAL CHAMPIONS':d.national==='Did not qualify'?'MISSED THE NCAA TOURNAMENT':d.national==='Runner-up'?'NATIONAL RUNNER-UP':d.national.replace(/^Eliminated:\s*/i,' NCAA: ').trim().toUpperCase()||'SEASON COMPLETE';}
   function shareText(d) {
@@ -52,27 +55,36 @@
     const round=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
     const text=(s,x,y,size,weight,color,maxWidth)=>{ctx.font=weight+' '+size+'px Arial, sans-serif';ctx.fillStyle=color;ctx.textBaseline='top';ctx.textAlign='left';let font=size;while(maxWidth&&ctx.measureText(s).width>maxWidth&&font>15){font--;ctx.font=weight+' '+font+'px Arial, sans-serif'}ctx.fillText(s,x,y,maxWidth||3000);};
     function ball(x,y,r){ctx.fillStyle='#f5a14a';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='#172331';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.moveTo(x-r*.72,y-r*.72);ctx.quadraticCurveTo(x+r*.1,y,x-r*.72,y+r*.72);ctx.moveTo(x+r*.72,y-r*.72);ctx.quadraticCurveTo(x-r*.1,y,x+r*.72,y+r*.72);ctx.stroke();ctx.restore();}
-    ctx.fillStyle='#111924';ctx.fillRect(0,0,1200,630);
-    ctx.fillStyle='#172331';ctx.fillRect(0,0,1200,88);
+    // Alternating realistic court-board geometry matches the game’s parquet theme.
+    ctx.fillStyle='#d9b37e';ctx.fillRect(0,0,1200,630);
+    const tile=60;for(let y=0;y<630;y+=tile)for(let x=0;x<1200;x+=tile){
+      const h=(x/tile+y/tile)%2===0;
+      ctx.fillStyle=h?'#e5c493':'#d9b37e';ctx.fillRect(x,y,tile,tile);
+      ctx.strokeStyle='#ae875b77';ctx.lineWidth=1;
+      for(let p=12;p<tile;p+=12){ctx.beginPath();if(h){ctx.moveTo(x,y+p);ctx.lineTo(x+tile,y+p)}else{ctx.moveTo(x+p,y);ctx.lineTo(x+p,y+tile)}ctx.stroke()}
+      ctx.strokeStyle='#a9835844';ctx.strokeRect(x+.5,y+.5,tile,tile);
+    }
+    ctx.fillStyle='#19241f';ctx.fillRect(0,0,1200,88);
+    round(28,103,1144,105,14,'#19241f','#8e6c43');
     ball(62,44,23);text('CACINATOR',99,27,34,'900','#f4f7fa');text('NESCAC BASKETBALL',100,62,12,'700','#a4b4c5');
     text('32–0 CHALLENGE',945,34,20,'800','#f5a14a',210);
     const strip=Object.values(colors);strip.forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect(i*1200/strip.length,86,1200/strip.length+1,4)});
-    text(d.record,40,106,94,'900','#fff',390);
+    text(d.record,47,106,90,'900','#fffaf0',390);
     text(finishLabel(d),438,123,27,'850',championship(d)?'#f5a14a':'#d5dfeb',540);
     text('NESCAC: '+(d.conference||'—'),439,162,20,'600','#a9b9ca',540);
     if(d.ovr!==null){round(1020,111,139,84,13,'#233344','#3b5268');text(String(d.ovr),1040,119,43,'900','#f5a14a',92);text('TEAM OVR',1040,168,14,'800','#cad5e1');}
     const startX=40,startY=222,tileW=364,tileH=153,gap=14;
     d.players.forEach((p,i)=>{
       const x=startX+(i%3)*(tileW+gap),y=startY+Math.floor(i/3)*(tileH+gap),teamColor=colors[p.team]||'#57718a';
-      round(x,y,tileW,tileH,12,'#1b2735','#344659');
+      round(x,y,tileW,tileH,12,'#fffaf0','#bda17a');
       ctx.fillStyle=teamColor;ctx.fillRect(x+10,y+10,5,tileH-20);
       round(x+26,y+16,44,32,6,teamColor);text(p.role,x+34,y+23,18,'800','#ffffff',28);
-      text(p.name,x+26,y+62,29,'850','#f5f7fa',tileW-50);
-      text(p.team+'  ·  '+p.season,x+26,y+103,19,'600','#aebdce',tileW-50);
-      if(p.ovr!==null){text(String(p.ovr),x+tileW-86,y+15,31,'900','#f5a14a',53);text('OVR',x+tileW-41,y+33,11,'800','#aebdce',27);}
+      text(p.name,x+26,y+62,29,'850','#19241f',tileW-50);
+      text(p.team+'  ·  '+p.season,x+26,y+103,19,'600','#544c3b',tileW-50);
+      if(p.ovr!==null){text(String(p.ovr),x+tileW-86,y+15,31,'900','#19241f',53);text('OVR',x+tileW-41,y+33,11,'800','#544c3b',27);}
     });
-    text('Six picks. One national championship.',40,576,20,'600','#aebdce',600);
-    text('PLAY CACINATOR',930,576,20,'850','#f5a14a',230);
+    text('Six picks. One national championship.',40,576,20,'700','#19241f',600);
+    text('PLAY CACINATOR',930,576,20,'850','#19241f',230);
     return c;
   }
   let dialog, current, canvas, pngFile;
@@ -90,7 +102,7 @@
   function loadDialog() {
     if(dialog)return;
     const style=document.createElement('style');style.textContent=`
-      #cac-share-dialog{box-sizing:border-box;background:#182330;color:#eef3f8;border:1px solid #405367;border-radius:14px;width:min(700px,calc(100vw - 24px));max-width:700px;max-height:calc(100dvh - 24px);padding:20px;overflow:auto;box-shadow:0 20px 80px #0008;font:15px/1.4 system-ui,sans-serif}
+      #cac-share-dialog{box-sizing:border-box;background:#19241f;color:#fffaf0;border:1px solid #b99b61;border-radius:14px;width:min(700px,calc(100vw - 24px));max-width:700px;max-height:calc(100dvh - 24px);padding:20px;overflow:auto;box-shadow:0 20px 80px #0008;font:15px/1.4 system-ui,sans-serif}
       #cac-share-dialog::backdrop{background:#070b11b9}
       .cac-share-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
       .cac-share-head h2{font-size:21px;line-height:1.25;margin:0;color:#eef3f8}
@@ -113,14 +125,14 @@
     const head=document.createElement('div');head.className='cac-share-head';const title=textNode('h2',shared?'Shared lineup':'Share my lineup');title.id='cac-share-title';
     const close=button('×',()=>dialog.close(),'cac-share-x');close.setAttribute('aria-label','Close');head.append(title,close);
     const controls=document.createElement('div');controls.className='cac-share-controls';
-    controls.append(button('Copy link',async()=>status(await copyText(linkFor(current))?'Lineup link copied.':'Could not copy — use Share or Post on X.'),'primary-share'),
+    controls.append(button('Copy exact lineup link',async()=>status(await copyText(linkFor(current))?'Lineup link copied.':'Could not copy — use Share or Post on X.'),'primary-share'),
       button('Save image',download),button('Copy text',async()=>status(await copyText(shareText(current))?'Lineup copied.':'Could not copy lineup.')));
     if(window.ClipboardItem&&navigator.clipboard?.write)controls.append(button('Copy image',async()=>{try{if(!pngFile)throw Error('Image not ready');await navigator.clipboard.write([new ClipboardItem({'image/png':pngFile})]);status('Lineup image copied.')}catch{status('Image copying unavailable. Use Save image instead.')}}));
-    controls.append(button('Post on X',()=>{const draft='My Cacinator lineup finished '+current.record+(championship(current)?' as national champions!':'!')+' Can you beat it?';const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(draft)+'&url='+encodeURIComponent(linkFor(current));window.open(url,'_blank','noopener,noreferrer');status('X draft opened. Attach the saved PNG if you want the exact lineup in the post.');}));
+    controls.append(button('Post on X',()=>{const names=current.players.map(p=>p.name).join(', ');const intro='My Cacinator lineup: '+current.record+(championship(current)?' 🏆 National champions!':'!');let draft=intro+'\n'+names+'\nCan you beat it?';if([...draft].length>250)draft=intro+' Can you beat it?';const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(draft)+'&url='+encodeURIComponent(twitterPage());window.open(url,'_blank','noopener,noreferrer');status('X draft opened. Attach the saved PNG for the exact lineup graphic.');}));
     if(navigator.share){const native=button('Share…',async()=>{try{const data={title:'My Cacinator lineup',text:'My Cacinator lineup: '+current.record+' — '+finishLabel(current),url:linkFor(current)};if(pngFile&&navigator.canShare?.({files:[pngFile]}))data.files=[pngFile];await navigator.share(data);status('Shared.')}catch(e){if(e.name!=='AbortError')status('Sharing unavailable. Use Copy link or Save image.');}});controls.prepend(native);}
     if(shared){controls.append(button('Play Cacinator',()=>{history.replaceState(null,'',rootURL());dialog.close();},'primary-share'))}
     const statusEl=textNode('p','','');statusEl.id='cac-share-status';statusEl.setAttribute('role','status');
-    const note=textNode('p','The share link opens this exact lineup. X can show the Cacinator website preview; save or share the image to include the actual lineup.','cac-share-note');
+    const note=textNode('p','Copy exact lineup link opens this lineup. Post on X uses a short game link for the website preview. Save or share the image to include your personalized lineup.','cac-share-note');
     dialog.append(head,canvas,controls,statusEl,note);
     const snapshot=canvas;canvas.toBlob(blob=>{if(blob&&canvas===snapshot)pngFile=new File([blob],'cacinator-'+current.record.replace('–','-')+'.png',{type:'image/png'})},'image/png');
     if(!dialog.open)dialog.showModal();
