@@ -274,3 +274,22 @@ if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.
  style.textContent='@media (prefers-reduced-motion: no-preference){button:not(:disabled){transition:transform 120ms ease,filter 120ms ease}button:not(:disabled):hover{filter:brightness(1.07)}button:not(:disabled):active{transform:scale(.96)}.lineup-slot.empty{transition:border-color 150ms ease}.lineup-slot.empty:hover{border-color:currentColor}}';
  document.head.appendChild(style);
 })();
+
+/* Arcade presentation layer; no rating or simulation changes. */
+(()=>{
+ const colors={'Amherst':'#6335a5','Bates':'#a51e40','Bowdoin':'#20232b','Colby':'#1754c8','Conn. College':'#00618b','Hamilton':'#17499d','Middlebury':'#17456e','Trinity':'#17466b','Tufts':'#236da7','Wesleyan':'#bd203b','Williams':'#6536a0'};
+ function tint(el,n){
+  if(!el||!Number.isFinite(n))return;
+  const pair=n>=95?['#ffda2e','#493500']:n>=90?['#087b55','#fff']:n>=85?['#a5dc68','#203a0d']:n>=80?['#2459e6','#fff']:n>=75?['#d5deed','#26344d']:n>=70?['#ffc477','#563000']:['#b92d3c','#fff'];
+  el.style.setProperty('--rating-bg',pair[0]);el.style.setProperty('--rating-fg',pair[1]);el.classList.toggle('rating-elite',n>=95);
+ }
+ const prior=render;
+ function decorate(){
+  if(!run.result){const c=colors[run.draw.team]||TEAMS[run.draw.team].color;$('drawCard').style.setProperty('--team',c);$('draftPanel').style.setProperty('--draw-accent',c);}
+  const eligibleSlots=run.result?[]:availableSlots();
+  roster().forEach((p,i)=>{const el=$('roster').children[i];if(!el)return;el.classList.toggle('eligible-slot',!p&&eligibleSlots.includes(i));if(p){el.style.setProperty('--slot-team',colors[p.team]||TEAMS[p.team].color);el.classList.toggle('rare-slot',!!p.unicorn||(norm(p.name)==='davidstewart'&&p.team==='Colby'));if(run.result)tint(el.querySelector('.slot-ovr'),shownOVR(p));}});
+  if(run.result){document.querySelectorAll('#recap .recap-rating').forEach((el,i)=>{const p=roster()[i];if(p)tint(el,shownOVR(p));});tint($('teamOVR'),run.result.rating);}
+ }
+ render=function(){prior();decorate();};
+ decorate();
+})();
