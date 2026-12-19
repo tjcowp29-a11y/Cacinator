@@ -636,5 +636,7 @@ const JERSEY_NUMBERS = {
   "Trinity:2025:Samuel Norris": "24",
   "Trinity:2025:Paul Jordan": "20",
   "Trinity:2025:Trevor McDonald": "10",
-  "Trinity:2025:Bangaly Berete": "2"
+  "Trinity:2025:Bangaly Berete": "2",
+  "Colby:2025:Miles Drake": "51",
+  "Colby:2025:Rashard Doyal": "13"
 };
