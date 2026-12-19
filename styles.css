@@ -365,3 +365,62 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
  #summary.result-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
  #summary.result-summary>div:first-child{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
 }
+
+
+/* Arena finish screen — a dedicated, compact overview, with full stats one tap away. */
+.scoreboard-copy h1,#resultHero .final-record{
+ font-family:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+ font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.035em;
+ -webkit-text-stroke:1px #e6ca86;text-shadow:0 3px 0 #91744a;
+}
+#challengeMast .scoreboard-copy h1{letter-spacing:.02em}
+#challengeMast .scoreboard-copy .dash,#challengeMast .scoreboard-copy em{-webkit-text-stroke:0}
+#resultScoreboard.result-overview{max-width:760px;margin:0 auto 24px;display:grid;gap:10px}
+#resultHero{margin:0;padding:19px 24px 21px;background:#19241f;border:2px solid #a98b54;box-shadow:inset 0 0 0 4px #101e17,0 3px 0 #866a4840;text-align:center;border-radius:16px}
+#resultHero.perfect{padding-right:clamp(120px,29%,240px);text-align:left}
+#resultHero .result-caption{font:800 13px/1.2 "Barlow",Arial,sans-serif;letter-spacing:.13em;color:#d7c59e}
+#resultHero .final-record{font-size:clamp(94px,17vw,154px);line-height:.88;margin:6px 0 3px;letter-spacing:.035em;text-shadow:0 4px 0 #91744a,0 0 15px #fffaf025}
+#resultHero .final-record span{color:#e4c78c;-webkit-text-stroke:0;text-shadow:none}
+#resultHero h2{font-size:17px;font-weight:800;color:#fffaf0}
+#resultScoreboard #summary.result-summary{margin:0}
+.result-lineup-panel{background:#f5e7d2;border:1px solid #bca17b;border-radius:14px;padding:12px 10px 10px;box-shadow:0 2px 0 #8d6d4930}
+.result-lineup-panel h2{font:800 18px/1.1 "Barlow",Arial,sans-serif;color:#19241f;margin:0 0 9px 3px}
+.result-lineup-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.result-pick{min-width:0;background:#fffaf0;border:1px solid #d4bfa0;border-top:3px solid var(--result-team,#19241f);border-radius:9px;display:grid;grid-template-columns:1fr;grid-template-areas:"role" "jersey" "name" "meta" "ovr";justify-items:center;align-items:center;gap:3px;padding:7px 4px 8px;text-align:center}
+.result-pick-role{grid-area:role;font:800 12px/1.1 "Barlow",Arial,sans-serif;color:#68583f}
+.result-pick .draft-jersey{grid-area:jersey;width:54px;height:65px}
+.result-pick-name{grid-area:name;align-self:start;min-width:0;max-width:100%;font:800 13px/1.15 "Barlow",Arial,sans-serif;overflow-wrap:anywhere;color:#19241f;min-height:2.3em}
+.result-pick-meta{grid-area:meta;font:700 11px/1.2 "Barlow",Arial,sans-serif;color:#68583f}
+.result-pick-ovr{grid-area:ovr;font:900 23px/1 "Barlow Condensed",Impact,Arial,sans-serif;color:#19241f}
+.result-pick-ovr small{font:800 10px/1 "Barlow",Arial,sans-serif;color:#68583f}
+.overview-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.overview-actions button{min-height:52px;padding:10px 12px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1.2 "Barlow",Arial,sans-serif;box-shadow:0 3px 0 #715e3f40}
+.overview-actions .overview-share{background:#fffaf0;color:#19241f;border:1.5px solid #bca17b;grid-column:1/-1}
+.overview-actions .overview-recap{background:#19241f;color:#fffaf0;border:1.5px solid #19241f}
+.overview-actions .overview-replay{background:#e4c78c;color:#19241f;border:1.5px solid #a98b54}
+.overview-actions button:not(:disabled):hover{filter:brightness(1.06)}
+.recap-nav{margin:0 0 14px;display:flex}
+.recap-nav button{min-height:46px;color:#fffaf0;background:#19241f;border-color:#19241f;border-radius:10px;font-weight:800}
+@media(max-width:720px){
+ #resultScoreboard.result-overview{gap:8px;margin-bottom:16px}
+ #resultHero{padding:15px 12px 16px;border-radius:12px}
+ #resultHero .result-caption{font-size:11px;letter-spacing:.10em}
+ #resultHero .final-record{font-size:clamp(83px,23vw,112px);letter-spacing:.015em;line-height:.9}
+ #resultHero.perfect{padding-right:112px}
+ #resultHero.perfect .final-record{font-size:clamp(63px,17vw,92px)}
+ #resultHero h2{font-size:15px}
+ .overview-actions{gap:7px}
+ .overview-actions button{font-size:16px;min-height:48px}
+}
+@media(max-width:570px){
+ .result-lineup-panel{padding:9px 7px 8px}
+ .result-lineup-panel h2{font-size:16px;margin-bottom:7px}
+ .result-lineup-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .result-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"role role" "jersey ovr" "name name" "meta meta";gap:3px;padding:4px 3px 6px}
+ .result-pick-role{font-size:11px}
+ .result-pick .draft-jersey{width:39px;height:47px;justify-self:end;margin-right:2px}
+ .result-pick-ovr{font-size:25px;justify-self:start}
+ .result-pick-ovr small{display:block;font-size:9px}
+ .result-pick-name{font-size:12px;min-height:2.3em}
+ .result-pick-meta{font-size:10px}
+}

@@ -17,11 +17,11 @@
     return {v:1,record:d.record.replace('-','–'),national:clean(d.national,85),conference:clean(d.conference,85),ovr:Number.isInteger(d.ovr)&&d.ovr>=0&&d.ovr<=100?d.ovr:null,players};
   };
   function readCompleted() {
-    if (!$('resultsPanel') || $('resultsPanel').hidden) throw Error('Finish your draft first.');
+    if ((!$('resultScoreboard') || $('resultScoreboard').hidden) && (!$('resultsPanel') || $('resultsPanel').hidden)) throw Error('Finish your draft first.');
     const cards=[...document.querySelectorAll('#roster .lineup-slot.filled')];
     const summary=[...document.querySelectorAll('#summary > div')];
     const resultFor=keyword=>readText(summary.find(el=>readText(el.querySelector('span')).toLowerCase().includes(keyword))?.querySelector('strong'));
-    return normalize({v:1,record:readText($('finalRecord')),ovr:rating(readText($('teamOVR'))),national:resultFor('national'),conference:resultFor('nescac'),players:cards.map((el,i)=>{
+    return normalize({v:1,record:$('finalRecord')?.dataset?.record || readText($('finalRecord')),ovr:rating(readText($('teamOVR'))),national:resultFor('national'),conference:resultFor('nescac'),players:cards.map((el,i)=>{
       const parts=readText(el.querySelector('.slot-meta')).split('·').map(s=>s.trim());
       return {role:slots[i],name:readText(el.querySelector('.slot-name')),team:parts[0],season:parts[1],ovr:rating(readText(el.querySelector('.slot-ovr')))};
     })});
@@ -139,7 +139,7 @@
   }
   function fromURL(){if(!location.hash.startsWith('#lineup='))return;try{show(decode(location.hash.slice(8)),true)}catch(e){console.warn('Cacinator: invalid lineup link',e.message)}}
   function init() {
-    const existing=$('shareRun');if(existing){existing.textContent='Share my lineup';existing.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();try{show(readCompleted())}catch(err){if(typeof notify==='function')notify(err.message);else console.warn(err.message)}},true)}
+    const existing=$('shareRun');if(existing){existing.textContent='Share result';existing.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();try{show(readCompleted())}catch(err){if(typeof notify==='function')notify(err.message);else console.warn(err.message)}},true)}
     window.addEventListener('hashchange',fromURL);fromURL();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#153c2b"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=recap-scoreboard-20261219">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#153c2b"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=arena-results-20261219">
 <!-- Cacinator social preview and browser icon -->
 <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
@@ -19,12 +19,18 @@
 <meta name="twitter:description" content="Draft six players. Run the table. Draft your NESCAC basketball lineup and chase 32–0.">
 <meta name="twitter:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-parquet-card.png">
 <meta name="twitter:image:alt" content="Cacinator 32–0 NESCAC basketball draft challenge">
-<style>.mobile-result-actions{display:none}@media(max-width:720px){.mobile-result-actions{display:flex;gap:8px;margin:10px 0 18px}.mobile-result-actions button{flex:1;min-width:0;min-height:52px;border-radius:12px;font-size:15px;font-weight:800;padding:8px 6px}.mobile-result-actions .secondary{background:#19241f;color:#fffaf0;border-color:#19241f}}</style></head>
+</head>
 <body><header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark" aria-hidden="true"><img src="favicon-48.png" alt=""></span><div><strong>CACINATOR<span>.</span></strong><small>NESCAC BASKETBALL</small></div></a><nav><button id="help" class="nav-button">How to play</button><button id="history" class="nav-button">My runs</button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
 <main class="shell challenge-shell">
 <section class="mast challenge-mast" id="challengeMast"><div class="court-art" aria-hidden="true"><span class="court-key court-key-left"></span><span class="court-key court-key-right"></span></div><div class="scoreboard-copy"><h1>32<span class="dash">–</span><em>0</em></h1><p>Draft six players. Run the table.</p></div><button class="secondary" id="newDraft">New game</button></section>
-<section id="resultScoreboard" class="finished-scoreboard" hidden aria-label="Final record"><div class="results-hero" id="resultHero"></div><div class="result-summary" id="summary"></div><div class="mobile-result-actions"><button type="button" class="primary" id="mobileReplay">Play again ↻</button><button type="button" class="secondary" id="mobileShare">Share lineup</button></div></section>
-<section class="lineup-panel" aria-label="Your lineup"><div class="lineup-header"><h2>Your lineup</h2><span id="picked" class="muted">0 / 6</span></div><div id="roster" class="lineup-board"></div></section>
+<section id="resultScoreboard" class="finished-scoreboard result-overview" hidden aria-label="Finished season">
+<div id="resultHero" class="results-hero"></div>
+<div id="summary" class="result-summary"></div>
+<section class="result-lineup-panel" aria-label="Drafted lineup"><h2>Your lineup</h2><div id="resultLineup" class="result-lineup-grid"></div></section>
+<div class="overview-actions"><button type="button" class="primary overview-share" id="shareRun">Share result</button><button type="button" class="secondary overview-recap" id="viewRecap">Season recap <span aria-hidden="true">›</span></button><button type="button" class="primary overview-replay" id="playAgain">New lineup <span aria-hidden="true">↻</span></button></div>
+</section>
+<div id="recapNav" class="recap-nav" hidden><button type="button" id="backToResult" class="secondary">‹ Back to result</button></div>
+<section id="lineupPanel" class="lineup-panel" aria-label="Your lineup"><div class="lineup-header"><h2>Your lineup</h2><span id="picked" class="muted">0 / 6</span></div><div id="roster" class="lineup-board"></div></section>
 <section class="main-panel draft-challenge" id="draftPanel">
 <div class="stage-header"><h2 id="roundTitle">Pick 1 of 6</h2><div id="steps" class="steps"></div></div>
 <div class="draw-card" id="drawCard"><div class="team-mark" id="teamMark">COL</div><div class="draw-info"><h3 id="drawTeam">Colby</h3><div id="drawEra" class="draw-era">2026–27</div></div><div id="drawActions" class="draw-actions"><button id="skipTeam" class="redraw">Skip team <small id="skipCount">3 left</small></button><button id="changeYear" class="redraw">Change year <small id="yearCount">2 left</small></button></div></div>
@@ -35,7 +41,7 @@
 <section id="resultsPanel" class="main-panel results-challenge" hidden>
 <div class="recap-heading"><h2>Season recap</h2><p>Historical player stats · simulated team result</p></div>
 <div id="recap" class="recap-grid"></div>
-<div class="result-actions"><button class="primary" id="playAgain">Play again</button><button class="secondary" id="shareRun">Share my lineup</button></div>
+<div class="result-actions"><button class="primary" id="recapReplay">New lineup</button><button class="secondary" id="recapShare">Share result</button></div>
 </section>
 <footer><span>2021–22 to 2026–27 · All 11 schools</span><button id="ratings" class="text-button">How ratings work</button><span>Independent fan game · Not affiliated with the NESCAC.</span></footer>
 </main>
@@ -48,4 +54,4 @@
 <button type="button" class="unicorn-continue" data-close="stewartDialog">Continue draft</button></dialog>
 <div id="championshipConfetti" class="championship-confetti" aria-hidden="true" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="players.js?v=elite-ratings-20261219"></script><script src="jersey-numbers.js?v=fieldhouse-20261219"></script><script src="app.js?v=grad-careers-20261219"></script><script src="share-lineup.js?v=parquet-x-20261219"></script><script>document.getElementById("mobileReplay").addEventListener("click",()=>document.getElementById("playAgain").click());document.getElementById("mobileShare").addEventListener("click",()=>document.getElementById("shareRun").click());</script></body></html>
+<script src="players.js?v=elite-ratings-20261219"></script><script src="jersey-numbers.js?v=fieldhouse-20261219"></script><script src="app.js?v=arena-results-20261219"></script><script src="share-lineup.js?v=arena-results-20261219"></script></body></html>
