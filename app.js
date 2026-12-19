@@ -24,8 +24,27 @@ function openSlots(){return run.slots.map((id,i)=>id===null?i:null).filter(i=>i!
 function availableSlots(d=run.draw){const candidates=pool(d);return openSlots().filter(i=>candidates.some(p=>eligible(p,i)))}
 function availableRoles(p){return [...new Set(openSlots().filter(i=>eligible(p,i)).map(i=>SLOTS[i].short))]}
 function drawCandidates(){return Object.keys(TEAMS).flatMap(team=>YEARS.map(year=>({team,year}))).filter(d=>pool(d).length)}
-// Iterative proportional fitting: both the school and season marginals are uniform,
-// even though a small number of school-season combinations lack verified data.
+// Persist a shuffle bag across games. All schools get a turn before the bag
+// refills on unrestricted draws; skip/redraw restrictions may require a fallback.
+function shuffledTeam(available){
+ const schools=Object.keys(TEAMS);
+ if(!saved.teamShuffle||!Array.isArray(saved.teamShuffle.remaining)){
+  const previous=saved.run?.draw?.team;
+  saved.teamShuffle={remaining:schools.filter(t=>t!==previous),last:schools.includes(previous)?previous:null};
+ }
+ const bag=saved.teamShuffle;
+ bag.remaining=[...new Set(bag.remaining)].filter(t=>schools.includes(t));
+ if(!bag.remaining.length)bag.remaining=[...schools];
+ const nonRepeats=available.filter(t=>t!==bag.last);
+ const allowed=nonRepeats.length?nonRepeats:available;
+ const fresh=bag.remaining.filter(t=>allowed.includes(t));
+ const team=random(fresh.length?fresh:allowed);
+ bag.remaining=bag.remaining.filter(t=>t!==team);
+ bag.last=team;
+ return team;
+}
+// Keep the original balanced season weights, conditional on the shuffled school.
+// This preserves equal long-run season odds across the unrestricted school cycles.
 function balancedDraw(ds){
  const teams=[...new Set(ds.map(d=>d.team))],years=[...new Set(ds.map(d=>d.year))];
  const a=ds.map(d=>({...d,w:1}));
@@ -33,14 +52,15 @@ function balancedDraw(ds){
   for(const t of teams){const row=a.filter(d=>d.team===t),sum=row.reduce((n,d)=>n+d.w,0);for(const d of row)d.w*=1/(teams.length*sum)}
   for(const y of years){const row=a.filter(d=>d.year===y),sum=row.reduce((n,d)=>n+d.w,0);for(const d of row)d.w*=1/(years.length*sum)}
  }
- let r=Math.random()*a.reduce((n,d)=>n+d.w,0);
- const found=a.find(d=>(r-=d.w)<=0)||a.at(-1);
+ const team=shuffledTeam(teams), choices=a.filter(d=>d.team===team);
+ let r=Math.random()*choices.reduce((n,d)=>n+d.w,0);
+ const found=choices.find(d=>(r-=d.w)<=0)||choices.at(-1);
  return {team:found.team,year:found.year};
 }
 function alternatives(kind){return drawCandidates().filter(d=>kind==='team'?d.year===run.draw.year&&d.team!==run.draw.team:d.team===run.draw.team&&d.year!==run.draw.year)}
 function newDraw(kind){
  const choices=kind?alternatives(kind):drawCandidates();if(!choices.length)return;
- run.draw=kind?random(choices):balancedDraw(choices);query='';$('search').value='';persist();
+ run.draw=kind==='year'?random(choices):balancedDraw(choices);query='';$('search').value='';persist();
 }
 function makeRun(){run={id:Date.now()+'-'+Math.random().toString(36).slice(2),slots:Array(6).fill(null),teamSkips:3,yearChanges:2,draw:null,result:null};newDraw();render()}
 function fit(p,i){const role=SLOTS[i].short;if(eligible(p,i))return 0;if(p.position.includes('F')||role==='F')return 1.5;return 3;}
@@ -49,11 +69,11 @@ function initials(n){return n.split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUp
 function position(p){if(p.position==='ANY')return 'Any position';const specific={'PG':'PG','Point Guard':'PG','SG':'SG','Shooting Guard':'SG','SF':'SF','Small Forward':'SF','PF':'PF','Power Forward':'PF'};return p.centerCrosslisted?p.eligiblePositions.join('/'):(specific[p.positionDetail]||p.position)}
 function positionSourceLabel(p){return p.positionVerification==='prior-season-team-roster'?'Previous-season roster':p.positionVerification==='team-publication'?'Official team article':p.positionVerification==='user-specified'?'User-specified position':'Official roster'}
 function positionFootnote(p){return p.positionVerification==='prior-season-team-roster'?' · Prior roster':''}
-function shownOVR(p){return run.result&&!run.result.ratingVersion?(p.ratingOverride==='user-requested'?91:(p.ratingBeforeRotationAdjustment??p.ovr)):p.ovr}
+function shownOVR(p){if(p.unicorn)return p.ovr;return run.result&&!run.result.ratingVersion?(p.ratingOverride==='user-requested'?91:(p.ratingBeforeRotationAdjustment??p.ovr)):p.ovr}
 function renderRoster(){
  const r=roster(),complete=!!run.result;
  $('picked').textContent=picks().length+' / 6';
- $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(initials(p.name))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>':'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
+ $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(initials(p.name))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
 }
 function renderDraft(){
  const d=run.draw,t=TEAMS[d.team],n=picks().length;
