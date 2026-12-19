@@ -193,7 +193,7 @@ function postseasonJoke(p){
   case 'griffinkornaker':return 'After Middlebury, set a Case Western Reserve single-season school record with 171 assists.';
   case 'maxpoulton':return 'Ask him about corporate finance.';
   case 'evanflaks':return 'Dropped 32 on Bowdoin in 2025–26, including 26 in the first half. Now an associate consultant at Bain & Company.';
-  case 'davidbrennan':return 'Somehow grabbed 28 rebounds in a game vs Plattsburgh State.';
+  case 'davidbrennan':return 'Somehow grabbed 28 rebounds vs Plattsburgh State on December 6, 2023.';
   default:return '';
  }
 }
