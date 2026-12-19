@@ -121,8 +121,8 @@ function finishGame(){
  const phases=[];
  const regularSchedule=[64,68,72,76,80,84,66,71,75,78,82,90,67,70,74,77,81,83,85,69,73,79,91.5];
  const regular=regularSchedule.map((difficulty,i)=>({label:'Game '+(i+1),win:playGame(rating,difficulty,difficulty>=90?3.5:1.5)}));
- // Perfect seasons demand depth: all six players must be at least 80 OVR.
- if(roster().some(p=>p.ovr<80)&&regular.every(g=>g.win))regular[regularSchedule.indexOf(Math.max(...regularSchedule))].win=false;
+ // A perfect season requires a 94+ team OVR and all six players at 91+ OVR.
+ if((rating<94||roster().some(p=>p.ovr<91))&&regular.every(g=>g.win))regular[regularSchedule.indexOf(Math.max(...regularSchedule))].win=false;
  phases.push({name:'Regular season',games:regular});
  const regularWins=regular.filter(g=>g.win).length;
  const conf=[];let confAlive=regularWins>=11;
@@ -136,7 +136,7 @@ function finishGame(){
  phases.push({name:'National tournament',games:nationals});
  const all=phases.flatMap(p=>p.games);
  const wins=all.filter(g=>g.win===true).length,losses=all.filter(g=>g.win===false).length;
- return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v5',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
+ return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v6',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
 }
 function saveResult(){if(saved.runs.some(r=>r.id===run.id))return;saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);}
 function postseasonResult(phase, champion){
