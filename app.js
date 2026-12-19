@@ -86,9 +86,9 @@ function renderDraft(){
  renderList();
 }
 function renderList(){
- const secondary={'Amherst':['#ffffff','#5c368b'],'Bates':['#ffffff','#842641'],'Bowdoin':['#ffffff','#222222'],'Colby':['#ffffff','#24598d'],'Conn. College':['#ffffff','#185882'],'Hamilton':['#ffffff','#21548b'],'Middlebury':['#ffffff','#23476e'],'Trinity':['#ffcc33','#173a60'],'Tufts':['#512c1d','#ffffff'],'Wesleyan':['#202020','#ffffff'],'Williams':['#ffcf33','#583787']};
- const [bg,fg]=secondary[run.draw.team]||['#ffffff','#17392b'];
- $('prospects').style.setProperty('--pick-bg',bg);$('prospects').style.setProperty('--pick-fg',fg);
+ const palette={'Amherst':['#5c368b','#ffffff'],'Bates':['#842641','#ffffff'],'Bowdoin':['#222222','#ffffff'],'Colby':['#24598d','#ffffff'],'Conn. College':['#185882','#ffffff'],'Hamilton':['#21548b','#ffffff'],'Middlebury':['#23476e','#ffffff'],'Trinity':['#174e72','#ffcc33'],'Tufts':['#367b9f','#512c1d'],'Wesleyan':['#a83443','#202020'],'Williams':['#583787','#ffcf33']};
+ const [bg,fg]=palette[run.draw.team]||['#17392b','#ffffff'];
+ for(const el of [$('prospects'),$('drawCard')]){el.style.setProperty('--pick-bg',bg);el.style.setProperty('--pick-fg',fg);}
  const all=pool(run.draw),legal=all.filter(p=>availableRoles(p).length>0);
  const list=legal.filter(p=>!query||norm(p.name).includes(norm(query))).sort((a,b)=>a.name.split(' ').at(-1).localeCompare(b.name.split(' ').at(-1))||a.name.localeCompare(b.name));
  $('availableCount').textContent=list.length+(list.length===1?' player':' players');
