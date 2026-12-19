@@ -100,7 +100,7 @@ function selectPlayer(id,role){
  const p=byId.get(id);run.slots[i]=id;
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
  if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
- else{newDraw();render();notify(p.name+' drafted as '+SLOTS[i].name);}
+ else{newDraw();render();notify(p.name+' drafted as '+SLOTS[i].name);if(window.matchMedia('(max-width: 720px)').matches){requestAnimationFrame(()=>{const card=$('drawCard');const top=Math.max(0,card.getBoundingClientRect().top+window.scrollY-12);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}
  if(rare)$('stewartDialog').showModal();
  if(isPerfect(run.result)){if(rare)$('stewartDialog').addEventListener('close',celebratePerfect,{once:true});else celebratePerfect();}
 }
