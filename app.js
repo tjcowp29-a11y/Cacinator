@@ -151,6 +151,10 @@ function postseasonJoke(p){
   case 'willking':return 'Just an absolute stud.';
   case 'marcbeginii':return p.year===2023?'Went for 47 points against St. Joe’s (Maine), one shy of the Bates single-game record.':'';
   case 'devanwilliams':return 'devgetbusy.';
+  case 'scottgyimesi':return 'Generational CAC talent. Now playing professionally for Moy Tolka Rovers in Ireland.';
+  case 'henryvetter':return 'Generational CAC talent. Three straight Final Fours at Trinity, now playing professionally for BC Orbi in Georgia.';
+  case 'shaneregan':return 'Took his talents to the UAA and was a stud at UChicago: 19.4 PPG, 5.3 APG and First Team All-Region in 2025–26.';
+  case 'alexlee':return 'Took his talents to Carnegie Mellon as a graduate student in 2026–27.';
   case 'alexsobel':return 'A CAC legend: 2023 NESCAC Player and Defensive Player of the Year, then on to Division I at Sacred Heart.';
   case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
   case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
@@ -163,7 +167,7 @@ function renderRecap(){
   const color=TEAMS[p.team].color, joke=postseasonJoke(p);
   const stats=[['PPG',statAvg(p,'pts')],['RPG',statAvg(p,'reb')],['APG',statAvg(p,'ast')],['TS%',statPct(p.ts)],['MPG',statNum(p.mpg)],['GP',Number.isFinite(p.gp)?String(p.gp):'—']];
   const note=Number.isFinite(p.gp)&&p.gp>0?(Number.isFinite(p.gs)?'Started '+p.gs+' of '+p.gp+' games.':'Appeared in '+p.gp+' games.'):'No official season statistics in the game dataset.';
-  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['willking','devanwilliams'].includes(norm(p.name))?'Cacinator’s take':norm(p.name)==='marcbeginii'?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
+  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['willking','devanwilliams'].includes(norm(p.name))?'Cacinator’s take':norm(p.name)==='marcbeginii'?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee'].includes(norm(p.name))?'Career update':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
  }).join('');
 }
 function isPerfect(r){return !!r&&r.wins===32&&r.losses===0&&r.champion}
