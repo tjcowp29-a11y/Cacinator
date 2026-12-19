@@ -331,3 +331,37 @@ body:has(#draftPanel:not([hidden])) .challenge-mast{background:#19241f;color:#ff
 #challengeMast h1{color:#fffaf0}#challengeMast h1 em{color:#e4c78c}#challengeMast h1 .dash{color:#c1c9bd}
 body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:#19241f}
 .lineup-header h2,.lineup-header .muted{color:#19241f}
+
+
+/* Recap scoreboard: opaque surfaces so all labels stay legible over the parquet. */
+#resultHero{background:#19241f;color:#fffaf0;border:2px solid #a98b54;border-radius:14px;padding:20px 24px;margin-bottom:10px}
+#resultHero.perfect{background:radial-gradient(ellipse at 84% 44%,#494127 0,#242720 48%);border-color:#d9b65e;padding-right:clamp(120px,29%,270px)}
+#resultHero .result-caption{color:#e6d8b9}
+#resultHero.champion .result-caption{color:#e4c78c}
+#resultHero .final-record{color:#fffaf0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#resultHero .final-record span{color:#e4c78c}
+#resultHero h2{color:#fffaf0}
+#summary.result-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;background:transparent;margin:0}
+#summary.result-summary>div{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:6px;min-width:0;background:#fffaf0;color:#19241f;border:1px solid #bca17b;border-radius:12px;padding:13px 15px;box-shadow:0 2px 5px #513a2014}
+#summary.result-summary>div:last-child{border:1px solid #bca17b}
+#summary.result-summary span{font-size:12px;font-weight:800;color:#514937;line-height:1.25}
+#summary.result-summary strong{font-size:17px;line-height:1.25;font-weight:850;color:#19241f;text-align:left;max-width:100%;overflow-wrap:anywhere}
+#summary.result-summary #teamOVR{font-size:27px;line-height:1;padding:5px 9px;display:inline-block}
+#summary.result-summary .won-title{color:#215738}
+@media(max-width:720px){
+ #resultHero{padding:15px 16px;margin-bottom:8px}
+ #resultHero .final-record{font-size:clamp(61px,14.5vw,84px);letter-spacing:-1.5px}
+ #resultHero.perfect{padding-right:112px}
+ #resultHero.perfect .final-record{font-size:clamp(52px,13.5vw,80px)}
+ #resultHero .result-caption{font-size:11px;letter-spacing:.7px}
+ #resultHero h2{font-size:15px;line-height:1.3}
+ #summary.result-summary{grid-template-columns:minmax(0,.72fr) repeat(2,minmax(0,1fr));gap:5px}
+ #summary.result-summary>div{padding:9px 7px;gap:5px;border-radius:9px}
+ #summary.result-summary span{font-size:11px}
+ #summary.result-summary strong{font-size:13px}
+ #summary.result-summary #teamOVR{font-size:23px}
+}
+@media(max-width:360px){
+ #summary.result-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #summary.result-summary>div:first-child{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+}
