@@ -155,7 +155,7 @@ function postseasonJoke(p){
   case 'kubacwalina':return p.year===2025?'Offensive threat.':'';
   case 'dancivello':return 'Great pick. Just hope he doesn’t hit the transfer portal before tip-off.';
   case 'tatecowperthwait':return 'Colby team manager.';
-  case 'paulippolito':return p.year===2025?'Transferred from Trinity to the University of Redlands.':'';
+  case 'paulippolito':return p.year===2025?'Guard for the Bantams’ second platoon before transferring to the University of Redlands.':'';
   case 'raycuevas':return 'Went from Bowdoin to Division I at Brown and is playing well for the Bears.';
   case 'hankmorgan':return p.year===2024?'From Hamilton to the NBA G League, playing for the Salt Lake City Stars and Maine Celtics.':'';
   case 'sampeek':return 'From Wesleyan to Stetson to the NBA G League. Good luck replacing him.';
