@@ -3,6 +3,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  // Set this to the public Vercel production URL after deploying share-server.
+  const SHARE_ORIGIN = '';
   const slots = ['G','G','F','F','C','6th'];
   const colors = {'Amherst':'#633399','Bates':'#881c36','Bowdoin':'#171717','Colby':'#004b91','Conn. College':'#004b76','Hamilton':'#0055a5','Middlebury':'#123e68','Trinity':'#004477','Tufts':'#417fa6','Wesleyan':'#b51232','Williams':'#542785'};
   const clean = (s, max=100) => String(s??'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,max);
@@ -12,7 +14,7 @@
     if (!d || d.v!==1 || !/^\d{1,2}[–-]\d{1,2}$/.test(d.record||'') || !Array.isArray(d.players) || d.players.length!==6) throw Error('Invalid lineup');
     const players=d.players.map((p,i)=>{
       if(!p||typeof p.name!=='string'||typeof p.team!=='string'||!p.name.trim()||!p.team.trim()||!/^\d{4}[–-]\d{2}$/.test(p.season||''))throw Error('Invalid pick');
-      return {role:slots[i],name:clean(p.name,70),team:clean(p.team,40),season:p.season.replace('-','–'),ovr:Number.isInteger(p.ovr)&&p.ovr>=0&&p.ovr<=100?p.ovr:null};
+      return {role:slots[i],name:clean(p.name,70),team:clean(p.team,40),season:p.season.replace('-','–'),ovr:Number.isInteger(p.ovr)&&p.ovr>=0&&p.ovr<=100?p.ovr:null,jersey:clean(p.jersey,4)};
     });
     return {v:1,record:d.record.replace('-','–'),national:clean(d.national,85),conference:clean(d.conference,85),ovr:Number.isInteger(d.ovr)&&d.ovr>=0&&d.ovr<=100?d.ovr:null,players};
   };
@@ -23,7 +25,7 @@
     const resultFor=keyword=>readText(summary.find(el=>readText(el.querySelector('span')).toLowerCase().includes(keyword))?.querySelector('strong'));
     return normalize({v:1,record:$('finalRecord')?.dataset?.record || readText($('finalRecord')),ovr:rating(readText($('teamOVR'))),national:resultFor('national'),conference:resultFor('nescac'),players:cards.map((el,i)=>{
       const parts=readText(el.querySelector('.slot-meta')).split('·').map(s=>s.trim());
-      return {role:slots[i],name:readText(el.querySelector('.slot-name')),team:parts[0],season:parts[1],ovr:rating(readText(el.querySelector('.slot-ovr')))};
+      return {role:slots[i],name:readText(el.querySelector('.slot-name')),team:parts[0],season:parts[1],ovr:rating(readText(el.querySelector('.slot-ovr'))),jersey:readText(el.querySelector('.slot-initials'))};
     })});
   }
   function encode(d) {
@@ -37,12 +39,13 @@
     return normalize(JSON.parse(new TextDecoder().decode(bytes)));
   }
   function linkFor(d) {
+    if(SHARE_ORIGIN)return new URL('/s/'+encode(d),SHARE_ORIGIN).toString();
     const url=new URL(location.href);url.hash='lineup='+encode(d);url.search='';return url.toString();
   }
   const rootURL = () => {const u=new URL(location.href);u.hash='';u.search='';return u.toString()};
   // Keep the long exact-lineup URL available separately. X gets a short, crawlable URL
   // so the static site's card metadata can be fetched without a large URL fragment.
-  const twitterPage = () => {const u=new URL(rootURL());u.searchParams.set('share','parquet');return u.toString()};
+  const twitterPage = d => {if(SHARE_ORIGIN)return linkFor(d);const u=new URL(rootURL());u.searchParams.set('share','parquet');return u.toString()};
   const championship = d => /^champion(s)?$/i.test(d.national)||/national champion/i.test(d.national);
   function finishLabel(d) {return championship(d)?'NATIONAL CHAMPIONS':d.national==='Did not qualify'?'MISSED THE NCAA TOURNAMENT':d.national==='Runner-up'?'NATIONAL RUNNER-UP':d.national.replace(/^Eliminated:\s*/i,' NCAA: ').trim().toUpperCase()||'SEASON COMPLETE';}
   function shareText(d) {
@@ -128,11 +131,11 @@
     controls.append(button('Copy exact lineup link',async()=>status(await copyText(linkFor(current))?'Lineup link copied.':'Could not copy — use Share or Post on X.'),'primary-share'),
       button('Save image',download),button('Copy text',async()=>status(await copyText(shareText(current))?'Lineup copied.':'Could not copy lineup.')));
     if(window.ClipboardItem&&navigator.clipboard?.write)controls.append(button('Copy image',async()=>{try{if(!pngFile)throw Error('Image not ready');await navigator.clipboard.write([new ClipboardItem({'image/png':pngFile})]);status('Lineup image copied.')}catch{status('Image copying unavailable. Use Save image instead.')}}));
-    controls.append(button('Post on X',()=>{const names=current.players.map(p=>p.name).join(', ');const intro='My Cacinator lineup: '+current.record+(championship(current)?' 🏆 National champions!':'!');let draft=intro+'\n'+names+'\nCan you beat it?';if([...draft].length>250)draft=intro+' Can you beat it?';const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(draft)+'&url='+encodeURIComponent(twitterPage());window.open(url,'_blank','noopener,noreferrer');status('X draft opened. Attach the saved PNG for the exact lineup graphic.');}));
+    controls.append(button('Post on X',()=>{const names=current.players.map(p=>p.name).join(', ');const intro='My Cacinator lineup: '+current.record+(championship(current)?' 🏆 National champions!':'!');let draft=intro+'\n'+names+'\nCan you beat it?';if([...draft].length>250)draft=intro+' Can you beat it?';const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(draft)+'&url='+encodeURIComponent(twitterPage(current));window.open(url,'_blank','noopener,noreferrer');status(SHARE_ORIGIN?'X draft opened with your personalized lineup link.':'X draft opened. Attach the saved PNG for the exact lineup graphic.');}));
     if(navigator.share){const native=button('Share…',async()=>{try{const data={title:'My Cacinator lineup',text:'My Cacinator lineup: '+current.record+' — '+finishLabel(current),url:linkFor(current)};if(pngFile&&navigator.canShare?.({files:[pngFile]}))data.files=[pngFile];await navigator.share(data);status('Shared.')}catch(e){if(e.name!=='AbortError')status('Sharing unavailable. Use Copy link or Save image.');}});controls.prepend(native);}
     if(shared){controls.append(button('Play Cacinator',()=>{history.replaceState(null,'',rootURL());dialog.close();},'primary-share'))}
     const statusEl=textNode('p','','');statusEl.id='cac-share-status';statusEl.setAttribute('role','status');
-    const note=textNode('p','Copy exact lineup link opens this lineup. Post on X uses a short game link for the website preview. Save or share the image to include your personalized lineup.','cac-share-note');
+    const note=textNode('p',SHARE_ORIGIN?'Your link includes a personalized preview of this lineup. You can also save the graphic as an image.':'Copy exact lineup link opens this lineup. Post on X uses a short game link for the website preview. Save or share the image to include your personalized lineup.','cac-share-note');
     dialog.append(head,canvas,controls,statusEl,note);
     const snapshot=canvas;canvas.toBlob(blob=>{if(blob&&canvas===snapshot)pngFile=new File([blob],'cacinator-'+current.record.replace('–','-')+'.png',{type:'image/png'})},'image/png');
     if(!dialog.open)dialog.showModal();
