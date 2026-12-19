@@ -278,3 +278,7 @@ body{background:#f3eee3;color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9a7028;outline-offset:3px}
 @media(max-width:720px){.challenge-mast{min-height:112px}.lineup-slot{min-height:105px}.draw-card{padding:12px;min-height:100px}.draw-info h3{font-size:27px}.role-button{width:46px;height:48px}.role-actions{gap:4px}.player-card,.player-card:nth-child(n){padding:9px 7px}.redraw{min-height:44px}}
 @media(max-width:360px){.role-button{width:43px}.draw-card{grid-template-columns:40px minmax(0,1fr)}.draw-actions{grid-column:1/-1;flex-direction:row}.draw-actions>*{flex:1}}
+
+/* School secondary colors for draft controls */
+#prospects .role-button{background:var(--pick-bg,#fff);color:var(--pick-fg,#17392b);border:1.5px solid var(--pick-fg,#17392b)}
+#prospects .role-button:hover,#prospects .role-button:active{background:var(--pick-fg,#17392b);color:var(--pick-bg,#fff);border-color:var(--pick-fg,#17392b)}
