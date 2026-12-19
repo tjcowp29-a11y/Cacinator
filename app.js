@@ -155,7 +155,6 @@ function postseasonJoke(p){
   case 'bencallahangold':return 'BCG went from Tulane to a Final Four at Trinity, then back to Division I at Binghamton.';
   case 'nickyjohnson':return 'Johnson traded his jersey for a clipboard, joining the Wesleyan coaching staff in 2025–26.';
   case 'noahtyson':return 'Tyson is now on the other sideline: associate head coach at Wesleyan.';
-  case 'jamesmorakis':return 'After graduation, Morakis went into private equity. He’s still looking for value, just not on the waiver wire.';
   default:return '';
  }
 }
