@@ -73,8 +73,9 @@ function positionFootnote(p){return p.positionVerification==='prior-season-team-
 function shownOVR(p){if(p.unicorn)return p.ovr;return run.result&&!run.result.ratingVersion?(p.ratingOverride==='user-requested'?91:(p.ratingBeforeRotationAdjustment??p.ovr)):p.ovr}
 function renderRoster(){
  const r=roster(),complete=!!run.result;
+ $('roster').classList.toggle('draft-compact',!complete);
  $('picked').textContent=picks().length+' / 6';
- $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
+ $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-short" title="'+esc(p.name)+'">'+esc(p.name.split(' ').at(-1))+'</span><span class="slot-mini-meta">'+esc(TEAMS[p.team].abbr)+' ’'+String(Number(p.year)+1).slice(-2)+'</span><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
 }
 function renderDraft(){
  const d=run.draw,t=TEAMS[d.team],n=picks().length;
@@ -103,7 +104,7 @@ function selectPlayer(id,role){
  const p=byId.get(id);run.slots[i]=id;
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
  if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
- else{newDraw();render();notify(p.name+' drafted as '+SLOTS[i].name);if(window.matchMedia('(max-width: 720px)').matches){requestAnimationFrame(()=>{const card=$('drawCard');const top=Math.max(0,card.getBoundingClientRect().top+window.scrollY-12);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}
+ else{newDraw();render();notify(p.name+' drafted as '+SLOTS[i].name);if(window.matchMedia('(max-width: 720px)').matches){requestAnimationFrame(()=>{const card=$('roster').closest('.lineup-panel');const top=Math.max(0,card.getBoundingClientRect().top+window.scrollY-12);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}
  if(rare)$('stewartDialog').showModal();
  if(isPerfect(run.result)){if(rare)$('stewartDialog').addEventListener('close',celebratePerfect,{once:true});else celebratePerfect();}
 }
@@ -296,3 +297,5 @@ if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.
  render=function(){prior();decorate();};
  decorate();
 })();
+
+$('roster').addEventListener('click',e=>{if(run.result||!window.matchMedia('(max-width:720px)').matches)return;const slot=e.target.closest('.lineup-slot');if(!slot)return;const p=roster()[Array.from($('roster').children).indexOf(slot)];if(p)notify(p.name+' · '+p.team+' · '+season(p.year));});
