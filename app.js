@@ -71,11 +71,16 @@ function position(p){if(p.position==='ANY')return 'Any position';const specific=
 function positionSourceLabel(p){return p.positionVerification==='prior-season-team-roster'?'Previous-season roster':p.positionVerification==='team-publication'?'Official team article':p.positionVerification==='user-specified'?'User-specified position':'Official roster'}
 function positionFootnote(p){return p.positionVerification==='prior-season-team-roster'?' · Prior roster':''}
 function shownOVR(p){if(p.unicorn)return p.ovr;return run.result&&!run.result.ratingVersion?(p.ratingOverride==='user-requested'?91:(p.ratingBeforeRotationAdjustment??p.ovr)):p.ovr}
+const jerseyPalette={"Amherst":["#633399","#ffffff"],"Bates":["#881c36","#ffffff"],"Bowdoin":["#171717","#ffffff"],"Colby":["#004b91","#ffffff"],"Conn. College":["#004b76","#ffffff"],"Hamilton":["#0055a5","#ffffff"],"Middlebury":["#123e68","#ffffff"],"Trinity":["#004477","#ffcf40"],"Tufts":["#417fa6","#ffffff"],"Wesleyan":["#b51232","#ffffff"],"Williams":["#542785","#ffd33d"]};
+function draftJersey(p){
+ const [base,trim]=jerseyPalette[p.team]||['#24598d','#ffffff'];
+ return '<svg class="draft-jersey" viewBox="0 0 48 58" aria-hidden="true"><path d="M12 3L18 6Q24 17 30 6L36 3L39 17L45 24L43 54H5L3 24L9 17Z" fill="'+base+'" stroke="'+trim+'" stroke-width="2.4"/><path d="M8 25L10 51M40 25L38 51M18 6Q24 19 30 6M7 50H41" stroke="'+trim+'" stroke-width="2" fill="none"/><text x="24" y="24" text-anchor="middle" font-size="7" font-weight="900" fill="'+trim+'">'+esc(TEAMS[p.team].abbr)+'</text><text x="24" y="43" text-anchor="middle" font-size="20" font-weight="900" fill="'+trim+'">'+esc(jersey(p))+'</text></svg>';
+}
 function renderRoster(){
  const r=roster(),complete=!!run.result;
  $('roster').classList.toggle('draft-compact',!complete);
  $('picked').textContent=picks().length+' / 6';
- $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div><strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-short" title="'+esc(p.name)+'">'+esc(p.name.split(' ').at(-1))+'</span><span class="slot-mini-meta">'+esc(TEAMS[p.team].abbr)+' ’'+String(Number(p.year)+1).slice(-2)+'</span><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
+ $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div>'+(!complete?draftJersey(p):'')+'<strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-short" title="'+esc(p.name)+'">'+esc(p.name.split(' ').at(-1))+'</span><span class="slot-mini-meta">'+esc(TEAMS[p.team].abbr)+' ’'+String(Number(p.year)+1).slice(-2)+'</span><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
 }
 function renderDraft(){
  const d=run.draw,t=TEAMS[d.team],n=picks().length;
@@ -87,7 +92,7 @@ function renderDraft(){
  renderList();
 }
 function renderList(){
- const palette={'Amherst':['#5c368b','#ffffff'],'Bates':['#842641','#ffffff'],'Bowdoin':['#222222','#ffffff'],'Colby':['#24598d','#ffffff'],'Conn. College':['#185882','#ffffff'],'Hamilton':['#21548b','#ffffff'],'Middlebury':['#23476e','#ffffff'],'Trinity':['#174e72','#ffcc33'],'Tufts':['#367b9f','#512c1d'],'Wesleyan':['#a83443','#202020'],'Williams':['#583787','#ffcf33']};
+ const palette={"Amherst":["#633399","#ffffff"],"Bates":["#881c36","#ffffff"],"Bowdoin":["#171717","#ffffff"],"Colby":["#004b91","#ffffff"],"Conn. College":["#004b76","#ffffff"],"Hamilton":["#0055a5","#ffffff"],"Middlebury":["#123e68","#ffffff"],"Trinity":["#004477","#ffcf40"],"Tufts":["#417fa6","#ffffff"],"Wesleyan":["#b51232","#ffffff"],"Williams":["#542785","#ffd33d"]};
  const [bg,fg]=palette[run.draw.team]||['#17392b','#ffffff'];
  for(const el of [$('prospects'),$('drawCard')]){el.style.setProperty('--pick-bg',bg);el.style.setProperty('--pick-fg',fg);}
  const all=pool(run.draw),legal=all.filter(p=>availableRoles(p).length>0);
