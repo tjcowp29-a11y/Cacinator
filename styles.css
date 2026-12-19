@@ -282,3 +282,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9a70
 /* School secondary colors for draft controls */
 #prospects .role-button{background:var(--pick-bg,#fff);color:var(--pick-fg,#17392b);border:1.5px solid var(--pick-fg,#17392b)}
 #prospects .role-button:hover,#prospects .role-button:active{background:var(--pick-fg,#17392b);color:var(--pick-bg,#fff);border-color:var(--pick-fg,#17392b)}
+
+#drawCard{background:var(--pick-bg,var(--team));color:var(--pick-fg,#fff);border:2px solid var(--pick-fg,#fff)}
+#drawCard .draw-info h3,#drawCard .draw-era,#drawCard .team-mark{color:var(--pick-fg,#fff)}
+#drawCard .team-mark{background:transparent;border-color:var(--pick-fg,#fff)}
+#prospects .role-button{border-color:var(--pick-bg);text-shadow:0 0 1px currentColor}
+/* Dark secondary lettering needs a light outline on mid-tone primary fills. */
+#prospects .role-button[style]{font-weight:900}
