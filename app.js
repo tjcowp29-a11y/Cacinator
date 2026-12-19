@@ -191,6 +191,7 @@ function postseasonJoke(p){
   case 'jarronflynn':return 'Transferred from Connecticut College to Springfield and became a key starter.';
   case 'prestonmaccoux':return 'After Wesleyan, averaged 9.3 PPG and shot 43.2% from three at Case Western Reserve, reaching the Sweet Sixteen.';
   case 'griffinkornaker':return 'After Middlebury, set a Case Western Reserve single-season school record with 171 assists.';
+  case 'maxpoulton':return 'Ask him about corporate finance.';
   default:return '';
  }
 }
