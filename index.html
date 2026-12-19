@@ -21,3 +21,14 @@
 <dialog id="helpDialog"><button class="close" data-close="helpDialog" aria-label="Close">×</button><h2>How to play</h2><ol><li>Draw a random school and season. Schools cycle through a shuffled pool to prevent repeats; season odds stay balanced.</li><li>Every player who can fit an open lineup slot is listed. Click the G, F, C or 6th button next to his name to draft him immediately. Once a position is filled, its button disappears. The sixth man can play any position.</li><li>Use up to three team skips and two year changes per game. If a draw has no eligible player for any open position, you get a free replacement.</li><li>After your sixth pick, see your ratings, final record, and national tournament result automatically. Can you go undefeated and win it all? A perfect 32–0 season requires all six players to be at least 80 OVR.</li></ol><p>All overalls remain hidden until the final result.</p><button class="primary wide" data-close="helpDialog">Let's draft</button></dialog>
 <dialog id="ratingsDialog"><button class="close" data-close="ratingsDialog" aria-label="Close">×</button><h2>Ratings and data</h2><p>Custom game ratings, not official ratings. Scoring production and relative shooting efficiency, playmaking, rebounding, steals, blocks, turnovers and playing time are combined. 
 <script src="players.js"></script><script src="app.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+async function downloadCard() {
+  const node = document.getElementById('share-card');
+  const dataUrl = await htmlToImage.toPng(node);
+  const link = document.createElement('a');
+  link.download = 'cacinator-result.png';
+  link.href = dataUrl;
+  link.click();
+}
+</script>
