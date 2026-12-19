@@ -157,7 +157,7 @@ function postseasonJoke(p){
   case 'tristandavis':return 'A strong, physical player who brings real consistency to the lineup.';
   case 'kjneville':return '2025–26 NESCAC Rookie of the Year.';
   case 'lukerogers':return 'An absolute force inside. A double-double machine for Tufts.';
-  case 'joshuabernstein':return p.year===2025?'If you squint, he looks a little like Luke Rogers.':'';
+  case 'joshuabernstein':return p.year!==2025?'If you squint, he looks a little like Luke Rogers.':'';
   case 'willking':return 'Just an absolute stud.';
   case 'marcbeginii':return p.year===2023?'Went for 47 points against St. Joe’s (Maine), one shy of the Bates single-game record.':'';
   case 'devanwilliams':return 'devgetbusy.';
