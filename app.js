@@ -162,7 +162,7 @@ function postseasonJoke(p){
   case 'dylanthoerner':return 'Went on to play at UC Irvine after Tufts.';
   case 'davidmurray':return 'Went on to play at Merrimack after his time at Connecticut College.';
   case 'alexstoddard':return 'Transferred from Williams to Babson, averaging 10.5 PPG and making 53 three-pointers. Off the court, Stoddard is a producer.';
-  case 'afamdiachufusi':return 'Achufusi now works in the NBA.';
+  case 'afamdiachufusi':return 'Now a Coaching Analytics for the Washington Wizards';
   case 'jadenbobbett':return 'Went to LSU after his time at Middlebury.';
   case 'drewlazarre':return 'Steals every pass. 2026 NESCAC Defensive Player of the Year.';
   case 'danasmith':return 'An incredible defender. 2024 NESCAC Defensive Player of the Year.';
