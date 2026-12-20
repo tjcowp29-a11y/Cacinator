@@ -1,0 +1,61 @@
+/* Shared mode navigation; does not change the draft game. */
+.game-mode-control.has-guess{grid-template-columns:1fr 1fr 1fr}
+.game-mode-control.has-guess a{display:flex;align-items:center;justify-content:center;text-align:center;gap:5px;min-height:36px;padding:4px 6px;border:1px solid transparent;border-radius:8px;text-decoration:none;font:800 15px/1.1 var(--display);color:#203a2b}
+.game-mode-control.has-guess a[aria-current=page]{background:#192e23;color:#fff8e7;border-color:#294734;box-shadow:0 2px 2px #2a291b38}
+.game-mode-control.has-guess a:hover{background:#fff3d86c}
+.game-mode-control.has-guess a[aria-current=page]:hover{background:#192e23}
+.guess-shell{max-width:1000px;margin:auto;padding-bottom:30px}
+.guess-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;background:radial-gradient(ellipse at 110% 0%,#64856b70,transparent 65%),repeating-linear-gradient(90deg,#ffffff03 0px,#ffffff03 76px,#0000000a 77px,#0000000a 80px),#183e2c;color:#fff7e4;border:2px solid #152d21;border-radius:15px;padding:24px 30px;box-shadow:0 4px 0 #203a2c30}
+.guess-hero.sicko{background:radial-gradient(ellipse at 100% 0%,#8a55b570,transparent 66%),repeating-linear-gradient(90deg,#fff0 0px,#fff0 76px,#ffffff06 77px,#ffffff06 80px),#2b1b3d;border-color:#20112f}
+.guess-kicker{font:800 13px/1.2 var(--display);letter-spacing:1.3px;color:#e5ca94;margin-bottom:6px}
+.guess-hero.sicko .guess-kicker,.guess-hero.sicko h1 span{color:#d8b4fe}
+.guess-hero h1{font:900 clamp(35px,6vw,76px)/.93 var(--display);letter-spacing:-.7px;margin:0 0 8px;color:#fff7e4}
+.guess-hero h1 span{color:#d5ad64}
+.guess-hero-copy>p:not(.guess-kicker){font-size:17px;color:#f0eadb}
+.guess-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:15px;color:#e0d2b9;font:700 12px/1.2 var(--text)}
+.guess-photo-area{width:154px;display:flex;flex-direction:column;align-items:center;gap:7px;flex-shrink:0}
+.guess-photo-frame{width:112px;height:130px;display:grid;place-items:center;overflow:hidden;border:1px solid #fff6df66;border-radius:12px;background:#ead6ad;color:#675e4f}
+.guess-photo-frame img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.guess-photo-frame span{font:900 76px/.9 var(--display)}
+.guess-silhouette{background:#fff7e4;color:#203a2b;border:0;border-radius:7px;font:800 14px/1.2 var(--display);padding:7px 10px;min-width:125px}
+.guess-silhouette:disabled{opacity:.8}
+.guess-photo-note{min-height:12px;font:600 10px/1.15 var(--text);color:#f2e5cf;text-align:center}
+.guess-board{margin:15px 0;background:#fffefa;border:1px solid #b99c72;border-radius:13px;padding:16px;box-shadow:0 3px 0 #8d6c4025}
+.guess-board-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.guess-board-header h2{font:900 25px/1 var(--display);text-transform:uppercase;color:#213a2b}
+.guess-board-header p,.guess-footer,.guess-search-status{font:600 12px/1.4 var(--text);color:#686b62}
+.guess-pips{display:flex;gap:4px}
+.guess-pip{width:13px;height:13px;border:1px solid #b6b1a4;border-radius:3px;background:#e9e6da}
+.guess-pip.used{background:#bc9561;border-color:#9f7950}.guess-pip.win{background:#28764d;border-color:#225d40}
+.guess-form{position:relative;margin-bottom:13px}
+.guess-form label{display:block;font:800 14px/1.1 var(--display);margin-bottom:5px;color:#213a2b}
+.guess-search-row{display:flex;gap:8px}.guess-search-row input{width:100%;min-width:0;border:1px solid #b3a992;border-radius:8px;padding:10px 12px;background:#fbfaf5;color:#242720}.guess-search-row button{min-width:86px}
+.guess-options{display:grid;gap:3px;max-height:245px;overflow:auto;padding:5px;margin-top:4px;border:1px solid #b3a992;border-radius:8px;background:#fff}
+.guess-option{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#f8f5ed;border:1px solid transparent;border-radius:6px;padding:8px 10px;min-height:42px;color:#24372a}
+.guess-option:hover,.guess-option:focus-visible{border-color:#63866e;background:#e5ecdf}
+.guess-option span:first-child{font-weight:800}.guess-option small{font-size:11px;color:#5e6259}
+.guess-search-status{min-height:16px;margin-top:4px}
+.guess-grid{display:grid;gap:8px}
+.guess-row{border:1px solid #d7d1c0;background:#f9f6ee;border-radius:9px;padding:9px}
+.guess-row-name{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:6px;color:#213a2b;font-weight:800}.guess-row-name span{font-size:11px;color:#696b61}
+.guess-cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.guess-cell{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:49px;border-radius:5px;padding:5px 2px;text-align:center;background:#f0ede6;font-family:var(--display);line-height:1.1}
+.guess-cell small{font-size:11px;font-weight:700;opacity:.94;margin-bottom:4px}.guess-cell strong{font-size:16px;font-weight:900;white-space:nowrap}
+.guess-cell.exact,.guess-legend i.exact{background:#28764d;color:#fff}
+.guess-cell.close-match,.guess-legend i.close-match{background:#e2bc61;color:#2d240f}
+.guess-cell.none,.guess-legend i.none{background:#666c63;color:#fff}
+.guess-empty{text-align:center;color:#686b62;background:#f7f5ed;border:1px dashed #d6c5a7;border-radius:9px;padding:30px 12px;margin:6px 0 12px}
+.guess-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px;font:600 12px/1.2 var(--text);color:#626355}
+.guess-legend span{display:inline-flex;align-items:center;gap:4px}.guess-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.guess-result{margin-top:14px;padding:16px;border:1px solid #c4ad80;border-radius:9px;background:#f3e7cc;text-align:center;color:#213a2b}
+.guess-result-kicker{font:900 13px/1 var(--display);letter-spacing:1px;text-transform:uppercase}.guess-result h2{font:900 32px/1.1 var(--display);margin:5px 0}
+.guess-result>p:not(.guess-result-kicker){font:600 13px/1.5 var(--text);margin:4px 0}.guess-result a{font:600 12px var(--text)}
+.guess-share-row{display:flex;gap:8px;justify-content:center;margin-top:12px}.guess-share-row button{min-width:110px}
+.guess-record{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:center;padding:13px 16px;background:#fffefa;border:1px solid #b99c72;border-radius:12px;color:#213a2b;margin-bottom:12px}
+.guess-record>div{display:flex;flex-direction:column;text-align:center}.guess-record strong{font:900 27px/1 var(--display)}.guess-record span{font:600 11px/1.4 var(--text);color:#686b62}
+.guess-footer{text-align:center;padding:4px}
+.guess-dialog{max-width:535px;width:calc(100% - 28px);border:1px solid #b99c72;border-radius:13px;padding:22px;background:#fffefa;color:#24372a}
+.guess-dialog h2{font:900 27px/1.1 var(--display);margin:0 25px 14px 0}.guess-dialog p,.guess-dialog ul{font-size:14px;margin:9px 0}.guess-dialog::backdrop{background:#172720bb}.guess-dialog li{margin:5px 0}
+.guess-trophy-list{display:grid;gap:7px;margin:12px 0}.guess-trophy{display:flex;align-items:center;gap:12px;background:#f3eee2;border:1px solid #dad0ba;border-radius:8px;padding:10px}.guess-trophy.unlocked{border-color:#c49e53;background:#f7e8c6}.guess-trophy div:first-child{width:36px;font-size:24px;text-align:center}.guess-trophy strong{display:block;font-size:15px}.guess-trophy small{color:#686b62}
+@media(max-width:660px){.guess-hero{padding:16px;gap:10px}.guess-hero-copy>p:not(.guess-kicker){font-size:14px}.guess-photo-area{width:117px}.guess-photo-frame{width:89px;height:108px}.guess-photo-frame span{font-size:62px}.guess-silhouette{min-width:105px;font-size:12px}.guess-board{padding:11px}.guess-cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.guess-cell{min-height:43px}.guess-cell strong{font-size:15px}.guess-record{grid-template-columns:repeat(3,1fr);padding:12px}.guess-record button{grid-column:1/-1}.guess-legend{gap:7px}.game-mode-control.has-guess a,.game-mode-control.has-guess button{font-size:13px}.game-mode-control.has-guess small{display:none}}
+@media(max-width:365px){.guess-hero h1{font-size:31px}.guess-hero{padding:12px}.guess-photo-area{width:100px}.guess-kicker{font-size:11px}.guess-hero-copy>p:not(.guess-kicker){font-size:12px}.guess-pip{width:10px;height:10px}.guess-record{gap:4px}.game-mode-control.has-guess a,.game-mode-control.has-guess button{font-size:12px}}
