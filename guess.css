@@ -109,3 +109,9 @@
   .guess-hero.animate-reveal .guess-result,.guess-hero.animate-reveal:not(.reveal-ready) .guess-result{opacity:1;transform:none;animation:none!important}
   .guess-hero.animate-reveal .guess-photo-frame,.guess-hero.animate-reveal .guess-photo-frame .guess-portrait{animation:none!important;clip-path:none!important;filter:none!important}
 }
+
+
+/* Four connected games. Two roomy rows on phones keep game titles readable. */
+.game-mode-control.has-higher{grid-template-columns:repeat(4,minmax(0,1fr))}
+.game-mode-control.has-higher a,.game-mode-control.has-higher button{min-width:0;text-align:center}
+@media(max-width:660px){.game-mode-control.has-higher{grid-template-columns:repeat(2,minmax(0,1fr))}.game-mode-control.has-higher a,.game-mode-control.has-higher button{min-height:35px}}
