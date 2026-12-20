@@ -482,14 +482,19 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
 @keyframes ball-knowledge-shine{0%{left:-40%;opacity:0}12%{opacity:.9}85%{opacity:.8}100%{left:115%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.ball-knowledge-reveal,.ball-knowledge-reveal::after{animation:none!important}}
 
-/* A qualifying draft gets a non-blocking galaxy lock-in, then the usual recap badge. */
-#toast.ball-pick-toast{z-index:90;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 18px));width:min(320px,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:0;border:0;background:transparent;transition:opacity .12s,transform .12s;pointer-events:none}
-#toast.ball-pick-toast .ball-pick-banner{min-height:70px;margin:0;padding:13px 15px;gap:13px;border-radius:14px;box-shadow:0 0 0 1px #d086ff,inset 0 0 0 2px #ffd7ff38,0 5px 26px #7d20a26b}
-#toast.ball-pick-toast .ball-pick-banner strong{font-size:clamp(16px,4.1vw,23px);letter-spacing:.075em}
-.ball-pick-copy{display:flex;flex:1;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.ball-pick-copy small{font-size:12px;color:#fff0fa;font-weight:700;overflow-wrap:anywhere}
-#toast.ball-pick-toast .ball-knowledge-sparkle{font-size:22px;animation:ball-pick-spark .75s ease-out both}
+/* Compact, dismissible You Know Ball popup. No backdrop or input lock. */
+.ball-pick-popup[hidden]{display:none!important}
+.ball-pick-popup{position:fixed;z-index:90;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));transform:translateX(-50%);width:min(350px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:9px;background:#211039;color:#fff7ff;border:1px solid #c287f2;border-radius:17px;box-shadow:0 8px 35px #18092788,0 0 18px #af38df44;box-sizing:border-box}
+.ball-pick-popup .ball-pick-banner{min-height:74px;margin:0;padding:13px 12px;gap:9px;border-radius:11px;box-shadow:0 0 0 1px #d086ff,inset 0 0 0 2px #ffd7ff38,0 3px 16px #7d20a249}
+.ball-pick-popup .ball-pick-banner strong{font-size:clamp(16px,4.5vw,22px);letter-spacing:.065em}
+.ball-pick-copy{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.ball-pick-copy small{font-size:13px;color:#fff0fa;font-weight:700;overflow-wrap:anywhere}
+.ball-pick-popup .ball-knowledge-sparkle{font-size:20px}
+.ball-pick-popup .ball-knowledge-reveal .ball-knowledge-sparkle{animation:ball-pick-spark .75s ease-out both}
+.ball-pick-dismiss{display:block;width:100%;margin-top:9px;min-height:44px;padding:9px 12px;border:1px solid #cba5ef;border-radius:9px;cursor:pointer;background:#faefff;color:#432169;font:800 14px/1.2 system-ui,sans-serif}
+.ball-pick-dismiss:hover{background:#e9d4fc}
+.ball-pick-dismiss:focus-visible{outline:2px solid #ffd5ff;outline-offset:3px}
 .ball-pick-locked{animation:ball-pick-lock .8s ease-out both}
 @keyframes ball-pick-spark{0%{opacity:0;transform:scale(.35) rotate(-40deg)}40%{opacity:1;transform:scale(1.28) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes ball-pick-lock{0%{box-shadow:0 0 0 0 #d344ff00;transform:scale(.98)}35%{box-shadow:0 0 0 2px #f1a2ff,0 0 16px #b437eabf;transform:scale(1.04)}70%{transform:scale(1)}100%{box-shadow:0 0 0 0 #d344ff00;transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.ball-pick-locked,#toast.ball-pick-toast .ball-knowledge-sparkle{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.ball-pick-locked,.ball-pick-popup .ball-knowledge-sparkle{animation:none!important}}

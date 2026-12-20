@@ -62,7 +62,7 @@ function newDraw(kind){
  const choices=kind?alternatives(kind):drawCandidates();if(!choices.length)return;
  run.draw=kind==='year'?random(choices):balancedDraw(choices);query='';$('search').value='';persist();
 }
-function makeRun(){clearTimeout(confettiTimer);$('championshipConfetti').hidden=true;$('championshipConfetti').innerHTML='';run={id:Date.now()+'-'+Math.random().toString(36).slice(2),slots:Array(6).fill(null),teamSkips:3,yearChanges:2,draw:null,result:null};newDraw();render()}
+function makeRun(){dismissBallPick();clearTimeout(confettiTimer);$('championshipConfetti').hidden=true;$('championshipConfetti').innerHTML='';run={id:Date.now()+'-'+Math.random().toString(36).slice(2),slots:Array(6).fill(null),teamSkips:3,yearChanges:2,draw:null,result:null};newDraw();render()}
 function fit(p,i){const role=SLOTS[i].short;if(eligible(p,i))return 0;if(p.position.includes('F')||role==='F')return 1.5;return 3;}
 function teamRating(){const r=roster();if(r.some(p=>!p))return null;return clamp(Math.round(r.reduce((n,p,i)=>n+(p.ovr-fit(p,i))*(i===5?.5:1),0)/5.5),43,99)}
 function initials(n){return n.split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase()}
@@ -106,6 +106,7 @@ function renderList(){
 function selectPlayer(id,role){
  const i=openSlots().find(i=>SLOTS[i].short===role);
  if(run.result||i===undefined||!pool(run.draw).some(p=>p.id===id&&eligible(p,i)))return;
+ dismissBallPick();
  const p=byId.get(id);run.slots[i]=id;
  const ballPick=knowsBall(p);
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
@@ -347,22 +348,25 @@ function renderResults(){
  renderGameProgress(r);
 }
 function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView()}
+function dismissBallPick(){ $('ballPickPopup').hidden=true; }
 function celebrateBallPick(p,index){
- // The special acknowledgment floats above the next screen; never block a draft or its scroll.
+ // A compact non-modal popup stays until acknowledged or the player moves on.
  clearTimeout(toastTimer);
- const toast=$('toast');
- toast.classList.remove('visible','ball-pick-toast');
- toast.innerHTML='<div class="ball-knowledge-badge ball-knowledge-reveal ball-pick-banner"><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span><div class="ball-pick-copy"><strong>YOU KNOW BALL.</strong><small>'+esc(p.name)+'</small></div><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span></div>';
- // Reset the animation even if a second qualifying player is picked immediately.
- void toast.offsetWidth;
- toast.classList.add('visible','ball-pick-toast');
+ $('toast').classList.remove('visible');
+ const popup=$('ballPickPopup'),banner=$('ballPickBanner');
+ banner.classList.remove('ball-knowledge-reveal');
+ popup.hidden=true;
+ $('ballPickPlayer').textContent=p.name;
+ popup.hidden=false;
+ void popup.offsetWidth;
+ banner.classList.add('ball-knowledge-reveal');
  const slot=(run.result?$('resultLineup'):$('roster'))?.children[index];
  slot?.classList.add('ball-pick-locked');
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- toastTimer=setTimeout(()=>toast.classList.remove('visible'),reduced?1700:850);
  if(slot)setTimeout(()=>slot.classList.remove('ball-pick-locked'),900);
 }
-function notify(msg){clearTimeout(toastTimer);const toast=$('toast');toast.classList.remove('ball-pick-toast');toast.textContent=msg;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600)}
+function notify(msg){clearTimeout(toastTimer);const toast=$('toast');toast.textContent=msg;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600)}
+$('ballPickDismiss').addEventListener('click',dismissBallPick);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ballPickPopup').hidden&&!document.querySelector('dialog[open]'))dismissBallPick()});
 function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+new Date(r.date).toLocaleDateString()+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
 $('skipTeam').addEventListener('click',()=>{if(run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
 $('changeYear').addEventListener('click',()=>{if(run.result||run.yearChanges<=0||!alternatives('year').length)return;run.yearChanges--;newDraw('year');render()});
