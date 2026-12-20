@@ -211,24 +211,31 @@ function finishGame(){
  const play=(rating,difficulty,variation=1.5)=>playGame(rating,difficulty,variation,gameRng);
  const rating=teamRating();
  const phases=[];
- const regularSchedule=[64,68,72,76,80,84,66,71,75,78,82,90,67,70,74,77,81,83,85,69,73,79,91.5];
- const regular=regularSchedule.map((difficulty,i)=>({label:'Game '+(i+1),win:play(rating,difficulty,difficulty>=90?3.5:1.5)}));
+ // 13 nonconference games and 10 league matchups against progressively stronger CAC opposition.
+ const nonconference=[72,75,77,78,80,81,82,83,84,85,87,88,90];
+ const leagueSchedule=[79,81,83,85,86,88,89,90,92,92.5];
+ const regularSchedule=[...nonconference,...leagueSchedule];
+ const regular=regularSchedule.map((difficulty,i)=>({
+  label:i<nonconference.length?'Nonconference game '+(i+1):'NESCAC game '+(i-nonconference.length+1),
+  win:play(rating,difficulty,i<nonconference.length?4.5:6)
+ }));
  // A perfect season requires a 94+ team OVR and all six players at 91+ OVR.
  if((rating<94||roster().some(p=>p.ovr<91))&&regular.every(g=>g.win))regular[regularSchedule.indexOf(Math.max(...regularSchedule))].win=false;
  phases.push({name:'Regular season',games:regular});
  const regularWins=regular.filter(g=>g.win).length;
- const conf=[];let confAlive=regularWins>=11;
+ const leagueWins=regular.slice(nonconference.length).filter(g=>g.win).length;
+ const conf=[];let confAlive=leagueWins>=4||(leagueWins===3&&regularWins>=14);
  const conferenceRounds=['Quarterfinal','Semifinal','NESCAC final'];
- for(let i=0;i<3;i++){const win=confAlive?play(rating,[78,82,87.5][i],i===2?2.5:1.5):null;conf.push({label:conferenceRounds[i],win});if(win!==true)confAlive=false}
+ for(let i=0;i<3;i++){const win=confAlive?play(rating,[84.5,88,91][i],5):null;conf.push({label:conferenceRounds[i],win});if(win!==true)confAlive=false}
  phases.push({name:'NESCAC tournament',games:conf});
  const confChamp=conf.every(g=>g.win===true);const confWins=conf.filter(g=>g.win===true).length;
- let ncaaAlive=confChamp||regularWins+confWins>=16;
+ let ncaaAlive=confChamp||(regularWins>=15&&regularWins+confWins>=17);
  const nationals=[];const nationalRounds=['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','National final'];
- for(let i=0;i<6;i++){const win=ncaaAlive?play(rating,[78,81,84,88,91.5,93.5][i],i>=4?4:i===3?2.5:1.5):null;nationals.push({label:nationalRounds[i],win});if(win!==true)ncaaAlive=false}
+ for(let i=0;i<6;i++){const win=ncaaAlive?play(rating,[82,85,88,90.5,92.5,93][i],i>=4?6:5):null;nationals.push({label:nationalRounds[i],win});if(win!==true)ncaaAlive=false}
  phases.push({name:'National tournament',games:nationals});
  const all=phases.flatMap(p=>p.games);
  const wins=all.filter(g=>g.win===true).length,losses=all.filter(g=>g.win===false).length;
- return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v6',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
+ return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v7-nescac',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
 }
 function saveResult(){if(saved.runs.some(r=>r.id===run.id))return;saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);}
 function postseasonResult(phase, champion){
