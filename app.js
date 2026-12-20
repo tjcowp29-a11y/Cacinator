@@ -479,12 +479,19 @@ function updateResultView(){
  $('resultsPanel').hidden=!finished;
  $('lineupPanel').hidden=finished;
 }
+function seasonChirp(wins,id){
+ if(!Number.isInteger(wins)||wins<0||wins>10)return '';
+ const lighter=['Oof. Welcome to the NEWMAC.','I’m sure they’ll have successful careers in finance.','Start looking in the portal.','Run it back? 😬'];
+ const brutal=['The admissions office has launched an investigation.','Great team GPA, though.','More last names on library buildings than wins.'];
+ const pool=wins<=3?[...brutal,...lighter]:lighter;
+ return pool[Math.floor(seededRandom('cacinator-season-chirp-v1:'+id)()*pool.length)];
+}
 function renderResults(){
- const r=run.result,perfect=isPerfect(r);
+ const r=run.result,perfect=isPerfect(r),chirp=seasonChirp(r.wins,run.id);
  const conf=postseasonResult(r.phases.find(p=>p.name==='NESCAC tournament'),r.confChamp);
  const nationals=postseasonResult(r.phases.find(p=>p.name==='National tournament'),r.champion);
  $('resultHero').className='results-hero'+(r.champion?' champion':'')+(perfect?' perfect':'')+(r.confChamp?' conference-champion':'');
- $('resultHero').innerHTML='<span class="result-caption">'+resultCaption(r)+'</span><div id="finalRecord" class="final-record" data-record="'+r.wins+'–'+r.losses+'">'+r.wins+'<span>–</span>'+r.losses+'</div>'+(perfect?'<h2>Undefeated. National champions.</h2>':r.champion?'<h2>National champions!</h2>':'')+(perfect?'<div class="championship-trophy" aria-hidden="true"><div class="trophy-glow"></div><div class="trophy-handles"></div><div class="trophy-cup"><span>32–0</span></div><div class="trophy-stem"></div><div class="trophy-base"></div></div>':'');
+ $('resultHero').innerHTML='<span class="result-caption">'+resultCaption(r)+'</span><div id="finalRecord" class="final-record" data-record="'+r.wins+'–'+r.losses+'">'+r.wins+'<span>–</span>'+r.losses+'</div>'+(perfect?'<h2>Undefeated. National champions.</h2>':r.champion?'<h2>National champions!</h2>':'')+(chirp?'<h2 class="season-chirp">'+esc(chirp)+'</h2>':'')+(perfect?'<div class="championship-trophy" aria-hidden="true"><div class="trophy-glow"></div><div class="trophy-handles"></div><div class="trophy-cup"><span>32–0</span></div><div class="trophy-stem"></div><div class="trophy-base"></div></div>':'');
  $('summary').innerHTML='<div><span>Team OVR</span><strong id="teamOVR">'+r.rating+'</strong></div><div data-tournament="conference" class="'+(r.confChamp?'tournament-champion':'')+'"><span>NESCAC tournament</span><strong class="postseason-result '+(r.confChamp?'won-title':'')+'">'+esc(conf)+'</strong></div><div data-tournament="national" class="'+(r.champion?'tournament-champion':'')+'"><span>National tournament</span><strong class="postseason-result '+(r.champion?'won-title':'')+'">'+esc(nationals)+'</strong></div>';
  renderGameProgress(r);
 }
