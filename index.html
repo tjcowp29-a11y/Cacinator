@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#153c2b"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=ball-pick-popup-20261219">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#153c2b"><meta name="description" content="A NESCAC men's basketball roster challenge. Draft six players and chase a perfect national championship season."><title>Cacinator | 32–0 NESCAC Challenge</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=ball-collection-20261219">
 <!-- Cacinator social preview and browser icon -->
 <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
@@ -27,10 +27,10 @@
 <div id="resultHero" class="results-hero"></div>
 <div id="gameProgress" class="game-progress" role="img" aria-label="Season game results"></div>
 <div id="summary" class="result-summary"></div>
-<section class="result-lineup-panel" aria-label="Drafted lineup"><h2>Your lineup</h2><div id="resultLineup" class="result-lineup-grid"></div></section>
+<section class="result-lineup-panel" aria-label="Drafted lineup"><div class="result-lineup-heading"><h2>Your lineup</h2><button type="button" class="ball-collection-button" data-ball-collection aria-label="Ball Knowledge collection"><span aria-hidden="true" class="ball-collection-star">✦</span><span>Ball Knowledge</span><strong class="ball-collection-count">0/23</strong></button></div><div id="resultLineup" class="result-lineup-grid"></div></section>
 <div class="overview-actions"><button type="button" class="primary overview-share" id="shareRun">Share result</button><button type="button" class="primary overview-replay" id="playAgain">New lineup <span aria-hidden="true">↻</span></button></div>
 </section>
-<section id="lineupPanel" class="lineup-panel" aria-label="Your lineup"><div class="lineup-header"><h2>Your lineup</h2><span id="picked" class="muted">0 / 6</span></div><div id="roster" class="lineup-board"></div></section>
+<section id="lineupPanel" class="lineup-panel" aria-label="Your lineup"><div class="lineup-header"><h2>Your lineup</h2><button type="button" class="ball-collection-button" data-ball-collection aria-label="Ball Knowledge collection"><span aria-hidden="true" class="ball-collection-star">✦</span><span>Ball Knowledge</span><strong class="ball-collection-count">0/23</strong></button><span id="picked" class="muted">0 / 6</span></div><div id="roster" class="lineup-board"></div></section>
 <section class="main-panel draft-challenge" id="draftPanel">
 <div class="stage-header"><h2 id="roundTitle">Pick 1 of 6</h2><div id="steps" class="steps"></div></div>
 <div class="draw-card" id="drawCard"><div class="team-mark" id="teamMark">COL</div><div class="draw-info"><h3 id="drawTeam">Colby</h3><div id="drawEra" class="draw-era">2026–27</div></div><div id="drawActions" class="draw-actions"><button id="skipTeam" class="redraw">Skip team <small id="skipCount">3 left</small></button><button id="changeYear" class="redraw">Change year <small id="yearCount">2 left</small></button></div></div>
@@ -49,13 +49,19 @@
 <dialog id="ratingsDialog"><button class="close" data-close="ratingsDialog" aria-label="Close">×</button><h2>Ratings and data</h2><p>Custom game ratings, not official ratings. Scoring production and relative shooting efficiency, playmaking, rebounding, steals, blocks, turnovers and playing time are combined. 
 </p><button class="primary wide" data-close="ratingsDialog">Back</button></dialog>
 <dialog id="historyDialog"><button class="close" data-close="historyDialog" aria-label="Close">×</button><h2>Your completed games</h2><div id="historyContent"></div><button class="primary wide" data-close="historyDialog">Back</button></dialog>
+<dialog id="ballCollectionDialog" class="ball-collection-dialog" aria-labelledby="ballCollectionTitle">
+<button type="button" class="close" data-close="ballCollectionDialog" aria-label="Close">×</button><h2 id="ballCollectionTitle">Ball Knowledge collection</h2>
+<div class="ball-collection-summary"><div><strong id="ballCollectionTotal">0/23</strong><span> discovered</span></div><progress id="ballCollectionProgress" max="23" value="0" aria-label="Ball Knowledge collection progress"></progress></div>
+<p>Draft hidden players to unlock their jerseys.</p><div id="ballCollectionGrid" class="ball-collection-grid"></div>
+<button type="button" class="primary wide ball-collection-back" data-close="ballCollectionDialog">Back to game</button>
+</dialog>
 <dialog id="stewartDialog" class="unicorn-dialog" aria-labelledby="unicornTitle">
 <div class="unicorn-stage"><span class="unicorn-kicker">COLBY · DRAFT NIGHT</span><img class="unicorn-photo" src="david-stewart.webp" width="300" height="400" alt="David Stewart in his Colby basketball jersey"><div class="unicorn-name"><span>THE UNICORN</span><h2 id="unicornTitle">DAVID STEWART</h2></div><div class="unicorn-sparkles" aria-hidden="true"></div></div>
 <button type="button" class="unicorn-continue" data-close="stewartDialog">Continue draft</button></dialog>
 <div id="championshipConfetti" class="championship-confetti" aria-hidden="true" hidden></div>
 <aside id="ballPickPopup" class="ball-pick-popup" role="region" aria-labelledby="ballPickTitle" hidden>
-<div id="ballPickBanner" class="ball-knowledge-badge ball-pick-banner" role="status" aria-live="polite"><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span><div class="ball-pick-copy"><strong id="ballPickTitle">YOU KNOW BALL.</strong><small id="ballPickPlayer"></small></div><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span></div>
+<div id="ballPickBanner" class="ball-knowledge-badge ball-pick-banner" role="status" aria-live="polite"><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span><div class="ball-pick-copy"><strong id="ballPickTitle">YOU KNOW BALL.</strong><small id="ballPickPlayer"></small><span id="ballPickCollection" class="ball-pick-collection"></span></div><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span></div>
 <button type="button" id="ballPickDismiss" class="ball-pick-dismiss">Continue</button>
 </aside>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="players.js?v=hanna-89-20261219"></script><script src="jersey-numbers.js?v=colby-drake-doyal-20261219"></script><script src="app.js?v=ball-pick-popup-20261219"></script><script src="share-lineup.js?v=personalized-preview-20261219"></script></body></html>
+<script src="players.js?v=hanna-89-20261219"></script><script src="jersey-numbers.js?v=colby-drake-doyal-20261219"></script><script src="app.js?v=ball-collection-20261219"></script><script src="share-lineup.js?v=personalized-preview-20261219"></script></body></html>

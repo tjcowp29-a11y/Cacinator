@@ -498,3 +498,38 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
 @keyframes ball-pick-spark{0%{opacity:0;transform:scale(.35) rotate(-40deg)}40%{opacity:1;transform:scale(1.28) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes ball-pick-lock{0%{box-shadow:0 0 0 0 #d344ff00;transform:scale(.98)}35%{box-shadow:0 0 0 2px #f1a2ff,0 0 16px #b437eabf;transform:scale(1.04)}70%{transform:scale(1)}100%{box-shadow:0 0 0 0 #d344ff00;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.ball-pick-locked,.ball-pick-popup .ball-knowledge-sparkle{animation:none!important}}
+
+/* Ball Knowledge: compact progress entry points and a secret jersey collection. */
+.ball-collection-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;min-height:33px;border:1px solid #db98fd;border-radius:9px;background:linear-gradient(115deg,#39166f,#9d258e 60%,#562381);color:#fff4ff;font:750 12px/1.15 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #9b32cc33;cursor:pointer}
+.ball-collection-button .ball-collection-star{color:#ffdcff;font-size:14px;text-shadow:0 0 6px #ffb9f5}
+.ball-collection-count{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.lineup-header .ball-collection-button{margin-left:auto}
+.lineup-header h2,.lineup-header .muted{white-space:nowrap}
+.result-lineup-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+.result-lineup-heading h2{margin:0 0 0 3px}
+.ball-collection-dialog{border-radius:16px;border:2px solid #b47be0;border-top:5px solid #b47be0;padding:19px;max-width:min(560px,calc(100vw - 24px));background:#fffaf0}
+.ball-collection-summary{margin-top:13px;border-radius:12px;background:linear-gradient(120deg,#271151 0%,#7728aa 48%,#b834a1 100%);padding:14px;color:#fff4ff;box-shadow:0 0 0 1px #c98af8}
+.ball-collection-summary strong{font-family:var(--display);font-size:28px;line-height:1;font-weight:900}
+.ball-collection-summary span{font-size:14px;font-weight:700}
+.ball-collection-summary progress{appearance:none;display:block;width:100%;height:9px;margin-top:9px;border:0;border-radius:20px;background:#ffffff36;overflow:hidden;accent-color:#fbc8ff}
+.ball-collection-summary progress::-webkit-progress-bar{background:#ffffff36;border-radius:20px}
+.ball-collection-summary progress::-webkit-progress-value{background:linear-gradient(90deg,#cb9aff,#ffd0e9);border-radius:20px}
+.ball-collection-summary progress::-moz-progress-bar{background:#f5c2ff;border-radius:20px}
+.ball-collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.ball-collection-card{min-width:0;min-height:112px;border:1px solid #cbbdad;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:9px 5px 8px;gap:3px;overflow:hidden}
+.ball-collection-card.unlocked{background:#fffdf7;border-color:#cb9aeb;box-shadow:inset 0 3px #b960d8}
+.ball-collection-card .draft-jersey{width:41px;height:48px;flex-shrink:0}
+.ball-collection-card strong{font-size:13px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}
+.ball-collection-card small{font-size:10px;line-height:1.25;color:#665a6b}
+.ball-collection-card.locked{border-style:dashed;background:#dfd8e3;color:#71667c;justify-content:center}
+.ball-collection-unknown{display:grid;place-items:center;width:39px;height:47px;background:#8b7a9d;color:#eee7f1;clip-path:polygon(24% 0,38% 5%,50% 17%,62% 5%,76% 0,84% 25%,97% 36%,90% 100%,10% 100%,3% 36%,16% 25%);font-size:23px;font-weight:850}
+.ball-pick-collection{font-size:11px;color:#ffdafc;font-weight:700}
+.ball-collection-back{margin-top:3px}
+@media(max-width:480px){
+ .lineup-header{gap:5px}.lineup-header h2{font-size:19px}.lineup-header .muted{font-size:11px}
+ .ball-collection-button{font-size:11px;padding:5px 6px;gap:4px;min-height:32px}
+ .ball-collection-count{font-size:12px}
+ .ball-collection-dialog{padding:15px}.ball-collection-dialog h2{font-size:23px}
+ .ball-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:340px){.lineup-header h2{font-size:16px}.ball-collection-button{font-size:10px;gap:3px;padding:5px}.ball-collection-count{font-size:11px}.ball-collection-star{display:none}}

@@ -108,11 +108,11 @@ function selectPlayer(id,role){
  if(run.result||i===undefined||!pool(run.draw).some(p=>p.id===id&&eligible(p,i)))return;
  dismissBallPick();
  const p=byId.get(id);run.slots[i]=id;
- const ballPick=knowsBall(p);
+ const ballPick=knowsBall(p),newDiscovery=ballPick&&recordBallDiscovery(p);
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
  if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
  else{newDraw();render();if(!ballPick)notify(p.name+' drafted as '+SLOTS[i].name);if(window.matchMedia('(max-width: 720px)').matches){requestAnimationFrame(()=>{const card=$('roster').closest('.lineup-panel');const top=Math.max(0,card.getBoundingClientRect().top+window.scrollY-12);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}
- if(ballPick)celebrateBallPick(p,i);
+ if(ballPick)celebrateBallPick(p,i,newDiscovery);
  if(rare)$('stewartDialog').showModal();
 }
 // Draft strength is the main determinant. Only close matchups have uncertain outcomes.
@@ -221,12 +221,44 @@ function lineupConnections(players){
 }
 // Curated Easter eggs: independent of ratings, position, season simulation and scoring.
 const BALL_KNOWLEDGE=new Set([
- 'paulippolito','davidomasombo','liamkennelly','tyleraronson','milesdrake','dominickducree','onyeraluobuchibuogwu','willphelan','simonmccormick','jadenhill','andrewszwez','bobbystewart','willbrady','trumanngettings','willscherer','billywhelan','jameslafrance','seanmacarchuk','mattdevine','ianplankey','khaichampion','omarsarr'
+ 'paulippolito','davidomasombo','liamkennelly','tyleraronson','milesdrake','dominickducree','onyeraluobuchibuogwu','willphelan','simonmccormick','jadenhill','andrewszwez','bobbystewart','willbrady','trumanngettings','willscherer','billywhelan','jameslafrance','seanmacarchuk','mattdevine','ianplankey','khaichampion','omarsarr','taigakagitomi'
 ]);
 const BALL_KNOWLEDGE_SEASONS=new Map([['paulippolito',2025],['milesdrake',2025],['onyeraluobuchibuogwu',2025]]);
 function knowsBall(p){
  const name=norm(p.name);
  return BALL_KNOWLEDGE.has(name)&&(!BALL_KNOWLEDGE_SEASONS.has(name)||p.year===BALL_KNOWLEDGE_SEASONS.get(name));
+}
+// Collection is keyed by unique player, not by season or repeated selection.
+function ballCollection(){
+ const found=new Map();
+ for(const id of Array.isArray(saved.ballKnowledge)?saved.ballKnowledge:[]){
+  const p=byId.get(id);
+  if(p&&knowsBall(p)&&!found.has(norm(p.name)))found.set(norm(p.name),p);
+ }
+ return found;
+}
+function recordBallDiscovery(p){
+ if(!p||!knowsBall(p))return false;
+ const found=ballCollection(),name=norm(p.name);
+ if(found.has(name))return false;
+ found.set(name,p);
+ saved.ballKnowledge=[...found.values()].map(player=>player.id);
+ return true;
+}
+function updateBallCollectionCount(){
+ const total=BALL_KNOWLEDGE.size,discovered=ballCollection().size;
+ document.querySelectorAll('[data-ball-collection]').forEach(button=>{
+  button.querySelector('.ball-collection-count').textContent=discovered+'/'+total;
+  button.setAttribute('aria-label','Ball Knowledge collection: '+discovered+' of '+total+' discovered');
+ });
+}
+function showBallCollection(){
+ dismissBallPick();
+ const found=ballCollection(),total=BALL_KNOWLEDGE.size;
+ $('ballCollectionTotal').textContent=found.size+'/'+total;
+ const progress=$('ballCollectionProgress');progress.max=total;progress.value=found.size;
+ $('ballCollectionGrid').innerHTML=[...found.values()].map(p=>'<article class="ball-collection-card unlocked">'+draftJersey(p)+'<strong>'+esc(p.name)+'</strong><small>'+esc(p.team)+' · '+season(p.year)+'</small></article>').join('')+Array.from({length:total-found.size},()=>'<div class="ball-collection-card locked" aria-hidden="true"><div class="ball-collection-unknown">?</div><strong>Locked</strong></div>').join('');
+ $('ballCollectionDialog').showModal();
 }
 function ballKnowledgeBadge(p){
  return knowsBall(p)?'<div class="ball-knowledge-badge"><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span><strong>YOU KNOW BALL.</strong><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span></div>':'';
@@ -347,9 +379,9 @@ function renderResults(){
  $('summary').innerHTML='<div><span>Team OVR</span><strong id="teamOVR">'+r.rating+'</strong></div><div data-tournament="conference" class="'+(r.confChamp?'tournament-champion':'')+'"><span>NESCAC tournament</span><strong class="postseason-result '+(r.confChamp?'won-title':'')+'">'+esc(conf)+'</strong></div><div data-tournament="national" class="'+(r.champion?'tournament-champion':'')+'"><span>National tournament</span><strong class="postseason-result '+(r.champion?'won-title':'')+'">'+esc(nationals)+'</strong></div>';
  renderGameProgress(r);
 }
-function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView()}
+function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView();updateBallCollectionCount()}
 function dismissBallPick(){ $('ballPickPopup').hidden=true; }
-function celebrateBallPick(p,index){
+function celebrateBallPick(p,index,newDiscovery){
  // A compact non-modal popup stays until acknowledged or the player moves on.
  clearTimeout(toastTimer);
  $('toast').classList.remove('visible');
@@ -357,6 +389,7 @@ function celebrateBallPick(p,index){
  banner.classList.remove('ball-knowledge-reveal');
  popup.hidden=true;
  $('ballPickPlayer').textContent=p.name;
+ $('ballPickCollection').textContent=(newDiscovery?'New discovery':'Collected')+' · '+ballCollection().size+'/'+BALL_KNOWLEDGE.size;
  popup.hidden=false;
  void popup.offsetWidth;
  banner.classList.add('ball-knowledge-reveal');
@@ -366,6 +399,7 @@ function celebrateBallPick(p,index){
 }
 function notify(msg){clearTimeout(toastTimer);const toast=$('toast');toast.textContent=msg;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600)}
 $('ballPickDismiss').addEventListener('click',dismissBallPick);
+document.querySelectorAll('[data-ball-collection]').forEach(button=>button.addEventListener('click',showBallCollection));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ballPickPopup').hidden&&!document.querySelector('dialog[open]'))dismissBallPick()});
 function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+new Date(r.date).toLocaleDateString()+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
 $('skipTeam').addEventListener('click',()=>{if(run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
@@ -380,7 +414,7 @@ $('recapShare').addEventListener('click',()=>$('shareRun').click());
 $('shareRun').addEventListener('click',async()=>{const r=run.result;const message='Cacinator | '+r.wins+'–'+r.losses+' | '+r.rating+' OVR'+' | NCAA: '+postseasonResult(r.phases.find(p=>p.name==='National tournament'),r.champion)+'\n'+roster().map((p,i)=>SLOTS[i].short+' '+p.name+' ('+p.team+' '+season(p.year)+') — '+shownOVR(p)).join('\n')+'\n'+location.href;try{await navigator.clipboard.writeText(message);notify('Result copied.')}catch{notify('Could not copy result.')}});
 $('help').addEventListener('click',()=>$('helpDialog').showModal());$('history').addEventListener('click',showHistory);$('ratings').addEventListener('click',()=>$('ratingsDialog').showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
-if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.every(id=>id===null||byId.has(id))||!TEAMS[run.draw.team])makeRun();else render();
+if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.every(id=>id===null||byId.has(id))||!TEAMS[run.draw.team])makeRun();else{let recovered=false;for(const p of roster())if(recordBallDiscovery(p))recovered=true;if(recovered)persist();render();}
 
 
 /* Draft motion: presentation only; never changes draw or simulation state. */
