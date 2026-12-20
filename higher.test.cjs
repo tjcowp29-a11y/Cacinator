@@ -36,3 +36,22 @@ if(delta===0){core.answerRun(wrong,lookup,'higher');core.advanceRun(wrong,pool,l
 const d2=lookup.get(wrong.challenger)[wrong.category]-lookup.get(wrong.anchor)[wrong.category];if(d2!==0){assert(core.answerRun(wrong,lookup,d2>0?'lower':'higher'));assert.equal(wrong.phase,'over');assert(!core.answerRun(wrong,lookup,'higher'));assert(!core.advanceRun(wrong,pool,lookup))}
 assert(core.shareText(a,'https://example.com/higher.html').includes('CAC HIGHER OR LOWER'));assert(!core.shareText(a,'https://example.com/higher.html').includes(lookup.get(a.anchor).name));
 console.log('PASS:',pool.length,'seasons; '+count+' matchup simulations; category counts',cat,'close',close/count,'moderate',moderate/count,'landslide',obvious/count,'outliers',outlier/count,'daily deterministic, ties, dates, streak, no repeat players, spoiler-free share.');
+const person=(name,year)=>pool.find(p=>p.name===name&&p.year===year);
+const compare=(a,b,category)=>({anchor:a.id,challenger:b.id,category,phase:'question',seed:'comment-test',round:1,streak:0,history:[]});
+const hank=person('Hank Morgan',2024),peek=person('Sam Peek',2021),dawkins=person('Mason Dawkins',2026),davis=person('Tristan Davis',2025),cuevasTeammate=person('Afamdi Achufusi',2024);
+const low=pool.find(p=>p.ppg<20&&p.apg<10&&p.rpg<20);
+let jokeRun=compare(low,hank,'ppg');assert(!jokeRun.history.length);core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/G League scouts/);
+jokeRun=compare(low,peek,'ppg');core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/professional scouts/);
+jokeRun=compare(peek,hank,'ppg');core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/G League contract/);
+jokeRun=compare(low,dawkins,'rpg');core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/free throws/);
+jokeRun=compare(low,davis,'rpg');core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/Vetter/);
+jokeRun=compare(low,cuevasTeammate,'apg');core.answerRun(jokeRun,lookup,'higher');assert.match(jokeRun.history.at(-1).comment.text,/Ray Cuevas/);
+jokeRun=compare(low,person('Tristan Davis',2026),'rpg');core.answerRun(jokeRun,lookup,'higher');assert(!jokeRun.history.at(-1).comment?.text.includes('Vetter'));
+jokeRun=compare(low,hank,'ppg');jokeRun.history.push({comment:{key:'hankmorgan-win'}});core.answerRun(jokeRun,lookup,'higher');assert.notEqual(jokeRun.history.at(-1).comment?.key,'hankmorgan-win');
+const photos=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'higher-portraits.js'),'utf8')+'\nCAC_HIGHER_PORTRAITS');
+assert(Object.keys(photos).length>=650);assert(Object.keys(photos).every(id=>lookup.has(id)));assert(Object.values(photos).every(src=>src.startsWith('https://')||fs.existsSync(path.join(__dirname,src))));
+console.log('PASS: curated player/season/stat commentary, recent-joke suppression, 651 exact player-season photo references.');
+
+const bigMinutes=pool.find(p=>p.mpg>=340&&!['hankmorgan','sampeek'].includes(p.who)),smallMinutes=pool.find(p=>p.mpg<=200&&!['hankmorgan','sampeek'].includes(p.who));
+let water;for(let i=0;i<50;i++){const r=compare(smallMinutes,bigMinutes,'mpg');r.seed='water-'+i;core.answerRun(r,lookup,'higher');if(r.history.at(-1).comment?.key==='water-break'){water=r.history.at(-1).comment.text;break;}}
+assert(water&&water.includes(smallMinutes.name)&&water.includes(bigMinutes.name));console.log('PASS: name-specific water-break joke on large minutes gaps.');

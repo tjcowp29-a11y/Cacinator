@@ -10,14 +10,14 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Higher or Lower | Cacinator"><meta name="twitter:description" content="Who averaged more? Test your NESCAC ball knowledge."><meta name="twitter:image" content="https://tjcowp29-a11y.github.io/Cacinator/cacinator-parquet-card.png">
 <link rel="icon" href="favicon-48.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=trophies-20261219"><link rel="stylesheet" href="guess.css?v=3"><link rel="stylesheet" href="higher.css?v=1">
+<link rel="stylesheet" href="styles.css?v=trophies-20261219"><link rel="stylesheet" href="guess.css?v=3"><link rel="stylesheet" href="higher.css?v=2">
 </head>
 <body class="higher-body">
 <header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark" aria-hidden="true"><img src="favicon-48.png" alt=""></span><div><strong>CACINATOR<span>.</span></strong><small>NESCAC BASKETBALL</small></div></a><nav><button type="button" id="higherHelp" class="nav-button">How to play</button><button type="button" id="higherTrophies" class="nav-button">🏆 Trophies</button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
 <main class="shell higher-shell">
 <nav class="game-mode-control has-guess has-higher" aria-label="Game mode"><a href="./?mode=regular">Regular</a><a href="./?mode=daily">Daily challenge</a><a href="guess.html">Guess the CAC Player</a><a href="higher.html" aria-current="page">Higher or Lower</a></nav>
 <section class="higher-hero">
-<div><h1>HIGHER <span>OR</span> LOWER<span>.</span></h1><p>How long can you keep the streak alive?</p></div>
+<div><h1>HIGHER <span>OR</span> LOWER<span>.</span></h1><p>How long can you keep the streak alive?</p><label class="higher-auto-toggle"><input type="checkbox" id="higherAuto" checked> Auto-next</label></div>
 <div class="higher-run-modes" aria-label="Challenge type"><button type="button" id="higherClassic" aria-pressed="true">Unlimited</button><button type="button" id="higherDaily" aria-pressed="false">Daily</button></div>
 </section>
 <section class="higher-scoreboard" aria-label="Streak scores">
@@ -30,25 +30,35 @@
 </div>
 <div class="higher-matchup" id="higherMatchup">
 <article class="higher-player" id="higherKnown">
+<div class="higher-card-content">
+<div class="higher-portrait" id="higherKnownPortrait"><span aria-hidden="true" class="higher-initials" id="higherKnownInitials"></span><img id="higherKnownPhoto" alt="" decoding="async" referrerpolicy="no-referrer" hidden></div>
+<div class="higher-player-details">
 <div class="higher-player-top"><span id="higherKnownSchool" class="higher-school"></span><span id="higherKnownPosition" class="higher-position"></span></div>
 <div class="higher-identity"><span id="higherKnownYear" class="higher-year"></span><h3 id="higherKnownName"></h3></div>
-<div class="higher-stat"><strong id="higherKnownValue"></strong><span id="higherKnownUnit"></span></div>
+<div class="higher-stat" id="higherKnownStat"><strong id="higherKnownValue"></strong><span id="higherKnownUnit"></span></div>
+</div>
+</div>
 </article>
 <span class="higher-vs" aria-hidden="true">VS</span>
 <article class="higher-player higher-hidden-player" id="higherMystery">
+<div class="higher-card-content">
+<div class="higher-portrait" id="higherMysteryPortrait"><span aria-hidden="true" class="higher-initials" id="higherMysteryInitials"></span><img id="higherMysteryPhoto" alt="" decoding="async" referrerpolicy="no-referrer" hidden></div>
+<div class="higher-player-details">
 <div class="higher-player-top"><span id="higherMysterySchool" class="higher-school"></span><span id="higherMysteryPosition" class="higher-position"></span></div>
 <div class="higher-identity"><span id="higherMysteryYear" class="higher-year"></span><h3 id="higherMysteryName"></h3></div>
 <div class="higher-stat" id="higherMysteryStat"><strong id="higherMysteryValue">?</strong><span id="higherMysteryUnit"></span></div>
-</article>
+</div>
 </div>
 <div class="higher-prompt" id="higherQuestionText"></div>
 <div class="higher-choice" id="higherChoices">
 <button type="button" id="higherUp" class="higher-choice-up"><span aria-hidden="true">↑</span> HIGHER</button>
 <button type="button" id="higherDown" class="higher-choice-down"><span aria-hidden="true">↓</span> LOWER</button>
 </div>
-<div id="higherFeedback" class="higher-feedback" hidden aria-live="polite"><h3 id="higherOutcome"></h3><p id="higherComparison"></p><p id="higherOutlier" class="higher-outlier" hidden></p><div id="higherSources" class="higher-sources"></div></div>
+</article>
+</div>
+<div id="higherFeedback" class="higher-feedback" hidden aria-live="polite"><h3 id="higherOutcome"></h3><p id="higherCommentary" class="higher-commentary" hidden></p><p id="higherComparison"></p><p id="higherMilestone" class="higher-milestone" hidden></p><p id="higherOutlier" class="higher-outlier" hidden></p><div id="higherSources" class="higher-sources"></div></div>
 <div class="higher-after" id="higherAfter" hidden>
-<button type="button" class="primary" id="higherNext">Next matchup <span aria-hidden="true">→</span></button>
+<button type="button" class="primary" id="higherNext">Next matchup <span aria-hidden="true">→</span></button><div id="higherAutoProgress" class="higher-auto-progress" hidden aria-hidden="true"><i></i></div>
 <div id="higherOverActions" hidden>
 <div class="higher-share"><button type="button" class="primary" id="higherNew">New streak</button><button type="button" class="secondary" id="higherCopy">Copy result</button><button type="button" class="secondary" id="higherX">Share on X</button></div>
 <p id="higherShareStatus" role="status"></p>
@@ -58,7 +68,7 @@
 <section class="higher-records" aria-label="Personal bests by category"><h2>Category records</h2><div id="higherCategoryRecords" class="higher-record-grid"></div><button type="button" class="secondary" id="higherRecordTrophies">Trophy case</button></section>
 <footer class="higher-footer"><p id="higherDataNote"></p><p>Season averages are rounded to one decimal. Either direction is correct on a tie.</p></footer>
 </main>
-<dialog id="higherHelpDialog" class="guess-dialog"><button type="button" class="close" data-higher-close="higherHelpDialog" aria-label="Close">×</button><h2>How to play</h2><p>Compare the challenger with the known player's season average in the category shown. Choose higher or lower to reveal the challenger’s value.</p><ul><li>PPG, RPG, APG and MPG. One category per streak.</li><li>Each card shows the actual NESCAC season, school and position.</li><li>Correct answers continue your streak; one wrong answer ends it. Ties count as correct either way.</li><li>Unlimited mode is replayable. Daily mode has the same sequence for everyone, and resets at midnight Eastern.</li></ul><button type="button" class="primary wide" data-higher-close="higherHelpDialog">Play</button></dialog>
+<dialog id="higherHelpDialog" class="guess-dialog"><button type="button" class="close" data-higher-close="higherHelpDialog" aria-label="Close">×</button><h2>How to play</h2><p>Compare the challenger with the known player's season average in the category shown. Choose higher or lower to reveal the challenger’s value.</p><ul><li>PPG, RPG, APG and MPG. One category per streak.</li><li>Each card shows the actual NESCAC season, school and position, with a verified roster photo where available.</li><li>Choose either button on the challenger card. After a correct guess, the challenger becomes the known player. Auto-next is on by default; turn it off to read reveals at your own pace. You can also use the up/down arrow keys.</li><li>Correct answers continue your streak; one wrong answer ends it. Ties count as correct either way.</li><li>Unlimited mode is replayable. Daily mode has the same sequence for everyone, and resets at midnight Eastern.</li></ul><button type="button" class="primary wide" data-higher-close="higherHelpDialog">Play</button></dialog>
 <dialog id="higherTrophyDialog" class="guess-dialog"><button type="button" class="close" data-higher-close="higherTrophyDialog" aria-label="Close">×</button><h2>Higher or Lower trophies</h2><p>Achievements and records are saved on this browser.</p><div id="higherTrophyList" class="guess-trophy-list"></div><button type="button" class="primary wide" data-higher-close="higherTrophyDialog">Back to game</button></dialog>
-<script src="higher-data.js?v=20261220"></script><script src="higher.js?v=1"></script>
+<script src="higher-data.js?v=20261220"></script><script src="higher-portraits.js?v=1"></script><script src="higher.js?v=2"></script>
 </body></html>

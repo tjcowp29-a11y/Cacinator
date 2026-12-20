@@ -39,3 +39,45 @@
  .higher-run-modes{margin-top:8px}.higher-player{min-height:206px}.higher-identity{min-height:76px;margin:10px 0 7px}
  .higher-vs{display:none}
 }
+
+/* Portrait-first cards: the challenger owns both choices, and only two photos load at a time. */
+.higher-auto-toggle{display:inline-flex;align-items:center;gap:8px;min-height:36px;font:700 13px var(--text);cursor:pointer;color:#fff7e4}
+.higher-auto-toggle input{width:18px;height:18px;accent-color:#dec58b;cursor:pointer}
+.higher-matchup{align-items:stretch;overflow:clip;padding:2px 1px 5px}
+.higher-player{padding:13px;min-height:0;background:linear-gradient(165deg,#0002,transparent 55%),radial-gradient(ellipse at 100% 100%,#0002,transparent 65%),var(--school-color,#294e38)}
+.higher-card-content{display:grid;grid-template-columns:minmax(88px,35%) minmax(0,1fr);gap:12px;align-items:stretch;flex:1}
+.higher-player-details{display:flex;flex-direction:column;min-width:0}
+.higher-portrait{position:relative;min-height:150px;align-self:stretch;overflow:hidden;display:grid;place-items:center;background:#0003;border:1px solid #ffffff50;border-radius:8px}
+.higher-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;border-radius:7px}
+.higher-initials{font:900 clamp(24px,6vw,48px) var(--display);opacity:.7;letter-spacing:-1px}
+.higher-player-top{align-items:center;min-height:20px}
+.higher-identity{min-height:0;margin:8px 0;gap:5px}.higher-identity h3{font-size:clamp(25px,3.2vw,37px);line-height:1.01}
+.higher-stat{margin-top:auto;min-height:58px;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:6px;border:0;background:none;padding:0}
+.higher-stat strong{font-size:clamp(40px,5.3vw,63px);line-height:1.05}.higher-player.is-revealed .higher-stat{background:none}
+.higher-hidden-player .higher-prompt{color:#fff8e9;margin:10px 0 7px;font-size:13px}
+.higher-hidden-player .higher-choice{gap:8px}.higher-hidden-player .higher-choice button{min-height:48px;border:1px solid #fff9;border-radius:7px;box-shadow:none;font-size:19px}
+.higher-hidden-player .higher-choice-up{background:#245b3b}.higher-hidden-player .higher-choice-down{background:#84372e}
+.higher-vs{top:43%;width:32px;height:32px}
+.higher-feedback .higher-commentary{margin:8px 0 3px;padding:7px 10px;border:1px solid #b79b5b90;border-radius:7px;background:#fff6db;color:#3d3424;font-size:14px;font-weight:800;font-style:italic}
+.higher-feedback .higher-milestone{font-weight:800;color:#345435;margin-top:5px;font-size:14px}
+.higher-auto-progress{height:4px;border-radius:4px;background:#d8dbce;margin-top:6px;overflow:hidden}.higher-auto-progress i{height:100%;display:block;background:#355f42;transform-origin:left;transform:scaleX(0)}.higher-auto-progress.running i{animation:higherAutoFill var(--auto-duration,2300ms) linear forwards}
+.higher-scoreboard strong.score-pop{animation:higherScorePop .36s ease-out}
+.higher-player.reveal-animation.is-wrong{animation:higherShake .28s ease-out}
+@keyframes higherAutoFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes higherScorePop{0%,100%{transform:scale(1)}45%{transform:scale(1.19)}}@keyframes higherShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.higher-shell button:focus-visible,.higher-shell input:focus-visible,.higher-shell a:focus-visible{outline:3px solid #ebbe4b;outline-offset:3px}
+@media(max-width:660px){
+ .higher-matchup{grid-template-columns:minmax(0,1fr);gap:8px}.higher-player{padding:10px}.higher-card-content{grid-template-columns:minmax(86px,32%) minmax(0,1fr);gap:11px}
+ .higher-portrait{min-height:124px}.higher-identity{min-height:0;margin:6px 0 2px}.higher-identity h3{font-size:clamp(25px,7vw,35px)}
+ .higher-stat{min-height:42px}.higher-stat strong{font-size:43px}.higher-year{font-size:14px}.higher-school{font-size:12px}.higher-auto-toggle{min-height:40px;margin-top:4px;margin-right:10px}.higher-run-modes{vertical-align:middle}
+ .higher-hidden-player .higher-prompt{font-size:12px;margin:7px 0}.higher-feedback{padding:10px;margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){.higher-player.reveal-animation,.higher-scoreboard strong.score-pop,.higher-auto-progress.running i{animation:none!important}.higher-auto-progress.running i{transform:scaleX(1)}}
+@media(max-width:660px){
+ .higher-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:12px 13px;align-items:center}
+ .higher-hero>div:first-child{display:contents}.higher-hero h1,.higher-hero p{grid-column:1/-1;margin:0}
+ .higher-auto-toggle{grid-row:3;grid-column:1;margin:0;min-height:38px}
+ .higher-run-modes{grid-row:3;grid-column:2;margin:0;display:grid}
+ .higher-shell{padding-top:10px}.higher-shell .game-mode-control.has-higher{margin-bottom:8px;gap:2px}
+ .higher-scoreboard{margin:8px 0;padding:7px 5px}.higher-question{margin-bottom:8px}
+ .higher-question h2{font-size:21px}.higher-round{font-size:11px}
+}
