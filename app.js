@@ -15,12 +15,79 @@ const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 function read(){try{return JSON.parse(localStorage.getItem(key))||{runs:[]}}catch{return {runs:[]}}}
 let saved=read(),run=saved.run,query='',toastTimer;
 saved.runs ||= [];
-function persist(){saved.run=run;try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
+if(!saved.dailyRuns||typeof saved.dailyRuns!=='object'||Array.isArray(saved.dailyRuns))saved.dailyRuns={};
+function isDaily(){return !!run&&run.mode==='daily'}
+function persist(){if(isDaily()){saved.dailyRuns[run.dailyDate]=run;saved.activeMode='daily'}else{saved.run=run;saved.activeMode='regular'}try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
+function dailyDate(now=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+ return parts.year+'-'+parts.month+'-'+parts.day;
+}
+function dailyDateLabel(date){return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}).format(new Date(date+'T12:00:00-05:00'))}
+function seededRandom(seed){
+ let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
+ return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),h|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+}
+function seededChoice(arr,rng){return arr[Math.floor(rng()*arr.length)]}
+function dailyDrawsFor(date){
+ const rng=seededRandom('cacinator-daily-v1:'+date),options=Object.keys(TEAMS).flatMap(team=>YEARS.map(year=>({team,year,players:PLAYERS.filter(p=>p.team===team&&p.year===year)}))).filter(d=>d.players.length);
+ // Construct a solvable slate: choose six distinct schools with at least one distinct eligible player for every slot, then shuffle out position order.
+ for(let attempt=0;attempt<64;attempt++){
+  const chosen=[],teams=new Set(),names=new Set();let failed=false;
+  for(const slot of [4,0,1,2,3,5]){
+   const viable=options.filter(d=>!teams.has(d.team)&&d.players.some(p=>eligible(p,slot)&&!names.has(norm(p.name))));
+   if(!viable.length){failed=true;break}
+   const school=seededChoice([...new Set(viable.map(d=>d.team))],rng),d=seededChoice(viable.filter(d=>d.team===school),rng);
+   const witness=seededChoice(d.players.filter(p=>eligible(p,slot)&&!names.has(norm(p.name))),rng);
+   chosen.push({team:d.team,year:d.year});teams.add(d.team);names.add(norm(witness.name));
+  }
+  if(!failed){for(let i=chosen.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[chosen[i],chosen[j]]=[chosen[j],chosen[i]]}return chosen}
+ }
+ throw Error('Daily slate unavailable');
+}
+function validRun(candidate){return !!candidate&&Array.isArray(candidate.slots)&&candidate.slots.length===6&&candidate.draw&&candidate.slots.every(id=>id===null||byId.has(id))&&!!TEAMS[candidate.draw.team]}
+function validDailyRun(candidate,date){
+ if(!validRun(candidate)||candidate.mode!=='daily'||candidate.dailyDate!==date||!Array.isArray(candidate.dailyDraws)||candidate.dailyDraws.length!==6||!Array.isArray(candidate.roundSlots)||candidate.roundSlots.length!==6||!Number.isInteger(candidate.activeRound)||candidate.activeRound<0||candidate.activeRound>5)return false;
+ if(!candidate.dailyDraws.every(d=>d&&TEAMS[d.team]&&YEARS.includes(d.year))||new Set(candidate.dailyDraws.map(d=>d.team)).size!==6)return false;
+ const used=new Set(),names=new Set();
+ for(let round=0;round<6;round++){const slot=candidate.roundSlots[round];if(slot===null)continue;const p=byId.get(candidate.slots[slot]),d=candidate.dailyDraws[round];if(!Number.isInteger(slot)||slot<0||slot>5||used.has(slot)||!p||p.team!==d.team||p.year!==d.year||!eligible(p,slot)||names.has(norm(p.name)))return false;used.add(slot);names.add(norm(p.name))}
+ return candidate.slots.every((id,i)=>id===null?!used.has(i):used.has(i))&&(!candidate.result||used.size===6);
+}
+function dailyRunFor(date){
+ const existing=saved.dailyRuns[date];if(validDailyRun(existing,date)){existing.draw=existing.dailyDraws[existing.activeRound];return existing}
+ const draws=dailyDrawsFor(date);
+ return {id:'daily-'+date,mode:'daily',dailyDate:date,dailyDraws:draws,activeRound:0,roundSlots:Array(6).fill(null),slots:Array(6).fill(null),teamSkips:0,yearChanges:0,draw:draws[0],result:null};
+}
+function dailyCurrentSlot(){return isDaily()?run.roundSlots[run.activeRound]:null}
+function resetSearch(){query='';$('search').value=''}
+function switchMode(mode){
+ if(mode==='daily'&&isDaily()&&run.dailyDate===dailyDate()||mode==='regular'&&!isDaily()&&validRun(run))return;
+ if(validRun(run))persist();
+ dismissBallPick();clearTimeout(confettiTimer);$('championshipConfetti').hidden=true;$('championshipConfetti').innerHTML='';
+ resetSearch();
+ if(mode==='daily'){run=dailyRunFor(dailyDate());persist();render()}
+ else{run=saved.run;if(!validRun(run)||isDaily()){makeRun();return}persist();render()}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function currentDaily(){if(!isDaily())return false;if(run.dailyDate!==dailyDate()){switchMode('daily');return false}return !run.result}
+function goDailyRound(index){
+ if(!currentDaily()||!Number.isInteger(index)||index<0||index>5)return;
+ dismissBallPick();run.activeRound=index;run.draw=run.dailyDraws[index];resetSearch();persist();render();
+}
+function clearDailyPick(){
+ if(!currentDaily())return;const slot=dailyCurrentSlot();if(slot===null)return;
+ dismissBallPick();run.slots[slot]=null;run.roundSlots[run.activeRound]=null;persist();render();
+}
+function submitDaily(){
+ if(!currentDaily()||!run.slots.every(Boolean)||!run.roundSlots.every(s=>s!==null)||!validDailyRun(run,run.dailyDate))return;
+ dismissBallPick();run.result=finishGame();run.result.dailyDate=run.dailyDate;
+ for(const p of roster())recordBallDiscovery(p);
+ saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});
+}
 function roster(){return run.slots.map(id=>byId.get(id)||null)}
 function picks(){return roster().filter(Boolean)}
-function pool(d){const names=new Set(picks().map(p=>norm(p.name)));return PLAYERS.filter(p=>p.team===d.team&&p.year===d.year&&!names.has(norm(p.name)))}
+function pool(d){const editing=dailyCurrentSlot();const names=new Set(roster().filter((p,i)=>p&&i!==editing).map(p=>norm(p.name)));return PLAYERS.filter(p=>p.team===d.team&&p.year===d.year&&!names.has(norm(p.name)))}
 function eligible(p,i){return i===5||(p.eligiblePositions||p.position.split('/')).includes(SLOTS[i].short)}
-function openSlots(){return run.slots.map((id,i)=>id===null?i:null).filter(i=>i!==null)}
+function openSlots(){const editing=dailyCurrentSlot();return run.slots.map((id,i)=>id===null||i===editing?i:null).filter(i=>i!==null)}
 function availableSlots(d=run.draw){const candidates=pool(d);return openSlots().filter(i=>candidates.some(p=>eligible(p,i)))}
 function availableRoles(p){return [...new Set(openSlots().filter(i=>eligible(p,i)).map(i=>SLOTS[i].short))]}
 function drawCandidates(){return Object.keys(TEAMS).flatMap(team=>YEARS.map(year=>({team,year}))).filter(d=>pool(d).length)}
@@ -83,13 +150,25 @@ function renderRoster(){
  $('roster').innerHTML=r.map((p,i)=>p?'<div class="lineup-slot filled"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-initials" style="--team-color:'+TEAMS[p.team].color+'">'+esc(jersey(p))+'</div>'+(!complete?draftJersey(p):'')+'<strong class="slot-name">'+esc(p.name)+'</strong><span class="slot-short" title="'+esc(p.name)+'">'+esc(p.name.split(' ').at(-1))+'</span><span class="slot-mini-meta">'+esc(TEAMS[p.team].abbr)+' ’'+String(Number(p.year)+1).slice(-2)+'</span><span class="slot-meta">'+esc(p.team)+' · '+season(p.year)+' · '+esc(position(p))+'</span>'+(complete?'<span class="slot-ovr">'+shownOVR(p)+' <small>OVR</small></span>'+(p.unicorn?'<span class="unicorn-label">UNICORN</span>':''):'')+'</div>':'<div class="lineup-slot empty"><span class="slot-label">'+SLOTS[i].name+'</span><div class="slot-empty-mark">+</div><span class="slot-meta">Open</span></div>').join('');
 }
 function renderDraft(){
- const d=run.draw,t=TEAMS[d.team],n=picks().length;
- $('roundTitle').textContent='Pick '+(n+1)+' of 6';
+ const d=run.draw,t=TEAMS[d.team],n=picks().length,daily=isDaily();
+ $('roundTitle').textContent=daily?'Daily options · '+n+'/6':'Pick '+(n+1)+' of 6';
+ $('steps').hidden=daily;$('drawActions').hidden=daily;$('dailyRoundsPanel').hidden=!daily;
+ if(daily)renderDailyRounds();
  $('steps').innerHTML=Array.from({length:6},(_,i)=>'<span class="step '+(i<n?'done':i===n?'active':'')+'"></span>').join('');
  $('drawCard').style.setProperty('--team',t.color);$('teamMark').textContent=t.abbr;$('drawTeam').textContent=d.team;$('drawEra').textContent=season(d.year)+(d.year===2026?' · Partial':'');
  $('skipCount').textContent=run.teamSkips+' left';$('yearCount').textContent=run.yearChanges+' left';
- $('skipTeam').disabled=run.teamSkips<=0||!alternatives('team').length;$('changeYear').disabled=run.yearChanges<=0||!alternatives('year').length;
+ $('skipTeam').disabled=daily||run.teamSkips<=0||!alternatives('team').length;$('changeYear').disabled=daily||run.yearChanges<=0||!alternatives('year').length;
  renderList();
+}
+function renderDailyRounds(){
+ $('dailyRoundsDate').textContent=dailyDateLabel(run.dailyDate);
+ $('dailyRounds').innerHTML=run.dailyDraws.map((d,index)=>{
+  const slot=run.roundSlots[index],p=slot===null?null:byId.get(run.slots[slot]),active=index===run.activeRound;
+  return '<button type="button" class="daily-option'+(active?' current':'')+(p?' chosen':'')+'" data-daily-round="'+index+'" aria-pressed="'+active+'" style="--daily-team:'+TEAMS[d.team].color+'"><strong>'+esc(d.team)+'</strong><span>'+season(d.year)+'</span><small>'+(p?esc(p.name)+' · '+esc(SLOTS[slot].short==='6'?'6th':SLOTS[slot].short):'Choose player')+'</small></button>';
+ }).join('');
+ $('dailyClear').disabled=dailyCurrentSlot()===null;
+ $('dailySubmit').disabled=picks().length!==6;
+ $('dailySubmit').textContent=picks().length===6?'Lock in lineup':'Lock lineup ('+picks().length+'/6)';
 }
 function renderList(){
  const palette={"Amherst":["#633399","#ffffff"],"Bates":["#881c36","#ffffff"],"Bowdoin":["#171717","#ffffff"],"Colby":["#004b91","#ffffff"],"Conn. College":["#004b76","#ffffff"],"Hamilton":["#0055a5","#ffffff"],"Middlebury":["#123e68","#ffffff"],"Trinity":["#004477","#ffcf40"],"Tufts":["#417fa6","#ffffff"],"Wesleyan":["#b51232","#ffffff"],"Williams":["#542785","#ffd33d"]};
@@ -98,44 +177,54 @@ function renderList(){
  const all=pool(run.draw),legal=all.filter(p=>availableRoles(p).length>0);
  const list=legal.filter(p=>!query||norm(p.name).includes(norm(query))).sort((a,b)=>a.name.split(' ').at(-1).localeCompare(b.name.split(' ').at(-1))||a.name.localeCompare(b.name));
  $('availableCount').textContent=list.length+(list.length===1?' player':' players');
- $('prospects').innerHTML=list.map(p=>'<div class="player-card role-card"><span class="avatar">'+esc(jersey(p))+'</span><span class="player-info"><span class="p-name">'+esc(p.name)+'</span><span class="p-season">'+esc(position(p))+(p.heightInches?' · '+Math.floor(p.heightInches/12)+'′'+(p.heightInches%12)+'″':'')+positionFootnote(p)+'</span></span><div class="role-actions" aria-label="Draft position for '+esc(p.name)+'">'+availableRoles(p).map(role=>{const label=role==='6'?'6th':role;const name=SLOTS.find(x=>x.short===role).name;return '<button type="button" class="role-button" data-pick="'+esc(p.id)+'" data-role="'+role+'" aria-label="Draft '+esc(p.name)+' as '+name+'">'+label+'</button>'}).join('')+'</div></div>').join('')||'<p class="empty-message">'+(!legal.length?'No eligible players for remaining slots. Use the free redraw below.':'No matching players.')+'</p>';
- $('freeRedraw').hidden=legal.length!==0;
+ $('prospects').innerHTML=list.map(p=>'<div class="player-card role-card"><span class="avatar">'+esc(jersey(p))+'</span><span class="player-info"><span class="p-name">'+esc(p.name)+'</span><span class="p-season">'+esc(position(p))+(p.heightInches?' · '+Math.floor(p.heightInches/12)+'′'+(p.heightInches%12)+'″':'')+positionFootnote(p)+'</span></span><div class="role-actions" aria-label="Draft position for '+esc(p.name)+'">'+availableRoles(p).map(role=>{const label=role==='6'?'6th':role;const name=SLOTS.find(x=>x.short===role).name;return '<button type="button" class="role-button" data-pick="'+esc(p.id)+'" data-role="'+role+'" aria-label="Draft '+esc(p.name)+' as '+name+'">'+label+'</button>'}).join('')+'</div></div>').join('')||'<p class="empty-message">'+(!legal.length?(isDaily()?'No eligible players for these positions. Revisit or clear an earlier option.':'No eligible players for remaining slots. Use the free redraw below.'):'No matching players.')+'</p>';
+ $('freeRedraw').hidden=isDaily()||legal.length!==0;
  const source=all.find(p=>p.source)?.source,rs=all.find(p=>p.positionVerification==='team-roster'&&p.positionSource)?.positionSource;
  $('sourceLine').innerHTML=(source?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer">Official season stats</a>':'')+(rs?' · <a href="'+esc(rs)+'" target="_blank" rel="noopener noreferrer">Official team roster</a>':'');
 }
 function selectPlayer(id,role){
- const i=openSlots().find(i=>SLOTS[i].short===role);
+ if(isDaily()&&!currentDaily())return;
+ const previousSlot=dailyCurrentSlot(),i=previousSlot!==null&&SLOTS[previousSlot].short===role?previousSlot:openSlots().find(i=>SLOTS[i].short===role);
  if(run.result||i===undefined||!pool(run.draw).some(p=>p.id===id&&eligible(p,i)))return;
  dismissBallPick();
- const p=byId.get(id);run.slots[i]=id;
- const ballPick=knowsBall(p),newDiscovery=ballPick&&recordBallDiscovery(p);
+ const p=byId.get(id);
+ if(isDaily()&&previousSlot!==null&&previousSlot!==i)run.slots[previousSlot]=null;
+ run.slots[i]=id;
+ if(isDaily())run.roundSlots[run.activeRound]=i;
+ const ballPick=knowsBall(p),newDiscovery=ballPick&&(isDaily()?!ballCollection().has(norm(p.name)):recordBallDiscovery(p));
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
- if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
+ if(isDaily()){
+  if(previousSlot===null){const next=run.roundSlots.findIndex((slot,index)=>index>run.activeRound&&slot===null),first=run.roundSlots.indexOf(null);if(next!==-1||first!==-1){run.activeRound=next!==-1?next:first;run.draw=run.dailyDraws[run.activeRound]}}
+  resetSearch();persist();render();if(!ballPick)notify(p.name+' drafted as '+SLOTS[i].name);
+  if(window.matchMedia('(max-width:720px)').matches)requestAnimationFrame(()=>{const card=$('roster').closest('.lineup-panel');window.scrollTo({top:Math.max(0,card.getBoundingClientRect().top+window.scrollY-12),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
+ }else if(picks().length===6){run.result=finishGame();saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});}
  else{newDraw();render();if(!ballPick)notify(p.name+' drafted as '+SLOTS[i].name);if(window.matchMedia('(max-width: 720px)').matches){requestAnimationFrame(()=>{const card=$('roster').closest('.lineup-panel');const top=Math.max(0,card.getBoundingClientRect().top+window.scrollY-12);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});}}
  if(ballPick)celebrateBallPick(p,i,newDiscovery);
  if(rare)$('stewartDialog').showModal();
 }
 // Draft strength is the main determinant. Only close matchups have uncertain outcomes.
-function playGame(rating,difficulty,variation=1.5){
- return rating>=difficulty+uniform(-variation,variation);
+function playGame(rating,difficulty,variation=1.5,rng=Math.random){
+ return rating>=difficulty+(-variation+rng()*(variation*2));
 }
 function finishGame(){
+ const gameRng=isDaily()?seededRandom('cacinator-daily-sim-v1:'+run.dailyDate):Math.random;
+ const play=(rating,difficulty,variation=1.5)=>playGame(rating,difficulty,variation,gameRng);
  const rating=teamRating();
  const phases=[];
  const regularSchedule=[64,68,72,76,80,84,66,71,75,78,82,90,67,70,74,77,81,83,85,69,73,79,91.5];
- const regular=regularSchedule.map((difficulty,i)=>({label:'Game '+(i+1),win:playGame(rating,difficulty,difficulty>=90?3.5:1.5)}));
+ const regular=regularSchedule.map((difficulty,i)=>({label:'Game '+(i+1),win:play(rating,difficulty,difficulty>=90?3.5:1.5)}));
  // A perfect season requires a 94+ team OVR and all six players at 91+ OVR.
  if((rating<94||roster().some(p=>p.ovr<91))&&regular.every(g=>g.win))regular[regularSchedule.indexOf(Math.max(...regularSchedule))].win=false;
  phases.push({name:'Regular season',games:regular});
  const regularWins=regular.filter(g=>g.win).length;
  const conf=[];let confAlive=regularWins>=11;
  const conferenceRounds=['Quarterfinal','Semifinal','NESCAC final'];
- for(let i=0;i<3;i++){const win=confAlive?playGame(rating,[78,82,87.5][i],i===2?2.5:1.5):null;conf.push({label:conferenceRounds[i],win});if(win!==true)confAlive=false}
+ for(let i=0;i<3;i++){const win=confAlive?play(rating,[78,82,87.5][i],i===2?2.5:1.5):null;conf.push({label:conferenceRounds[i],win});if(win!==true)confAlive=false}
  phases.push({name:'NESCAC tournament',games:conf});
  const confChamp=conf.every(g=>g.win===true);const confWins=conf.filter(g=>g.win===true).length;
  let ncaaAlive=confChamp||regularWins+confWins>=16;
  const nationals=[];const nationalRounds=['Round of 64','Round of 32','Sweet 16','Elite Eight','Final Four','National final'];
- for(let i=0;i<6;i++){const win=ncaaAlive?playGame(rating,[78,81,84,88,91.5,93.5][i],i>=4?4:i===3?2.5:1.5):null;nationals.push({label:nationalRounds[i],win});if(win!==true)ncaaAlive=false}
+ for(let i=0;i<6;i++){const win=ncaaAlive?play(rating,[78,81,84,88,91.5,93.5][i],i>=4?4:i===3?2.5:1.5):null;nationals.push({label:nationalRounds[i],win});if(win!==true)ncaaAlive=false}
  phases.push({name:'National tournament',games:nationals});
  const all=phases.flatMap(p=>p.games);
  const wins=all.filter(g=>g.win===true).length,losses=all.filter(g=>g.win===false).length;
@@ -379,7 +468,8 @@ function renderResults(){
  $('summary').innerHTML='<div><span>Team OVR</span><strong id="teamOVR">'+r.rating+'</strong></div><div data-tournament="conference" class="'+(r.confChamp?'tournament-champion':'')+'"><span>NESCAC tournament</span><strong class="postseason-result '+(r.confChamp?'won-title':'')+'">'+esc(conf)+'</strong></div><div data-tournament="national" class="'+(r.champion?'tournament-champion':'')+'"><span>National tournament</span><strong class="postseason-result '+(r.champion?'won-title':'')+'">'+esc(nationals)+'</strong></div>';
  renderGameProgress(r);
 }
-function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView();updateBallCollectionCount()}
+function renderMode(){const daily=isDaily(),date=dailyDate(),today=saved.dailyRuns[date];$('regularMode').setAttribute('aria-pressed',String(!daily));$('dailyMode').setAttribute('aria-pressed',String(daily));$('dailyModeStatus').textContent=today?.result?'Completed':today?.slots?.some(Boolean)?'In progress':'Today';$('dailyResultLabel').hidden=!(daily&&run.result);$('dailyResultLabel').dataset.date=daily&&run.result?run.dailyDate:'';$('dailyResultLabel').textContent=daily&&run.result?'Daily challenge · '+dailyDateLabel(run.dailyDate):'';$('playAgain').innerHTML=daily?'Play regular <span aria-hidden="true">↻</span>':'New lineup <span aria-hidden="true">↻</span>';$('recapReplay').textContent=daily?'Play regular':'New lineup';}
+function render(){renderRoster();renderMode();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result||isDaily();if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView();updateBallCollectionCount()}
 function dismissBallPick(){ $('ballPickPopup').hidden=true; }
 function celebrateBallPick(p,index,newDiscovery){
  // A compact non-modal popup stays until acknowledged or the player moves on.
@@ -389,7 +479,7 @@ function celebrateBallPick(p,index,newDiscovery){
  banner.classList.remove('ball-knowledge-reveal');
  popup.hidden=true;
  $('ballPickPlayer').textContent=p.name;
- $('ballPickCollection').textContent=(newDiscovery?'New discovery':'Collected')+' · '+ballCollection().size+'/'+BALL_KNOWLEDGE.size;
+ $('ballPickCollection').textContent=(newDiscovery?(isDaily()?'Unlocks on submit':'New discovery'):'Collected')+' · '+ballCollection().size+'/'+BALL_KNOWLEDGE.size;
  popup.hidden=false;
  void popup.offsetWidth;
  banner.classList.add('ball-knowledge-reveal');
@@ -401,20 +491,26 @@ function notify(msg){clearTimeout(toastTimer);const toast=$('toast');toast.textC
 $('ballPickDismiss').addEventListener('click',dismissBallPick);
 document.querySelectorAll('[data-ball-collection]').forEach(button=>button.addEventListener('click',showBallCollection));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ballPickPopup').hidden&&!document.querySelector('dialog[open]'))dismissBallPick()});
-function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+new Date(r.date).toLocaleDateString()+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
-$('skipTeam').addEventListener('click',()=>{if(run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
-$('changeYear').addEventListener('click',()=>{if(run.result||run.yearChanges<=0||!alternatives('year').length)return;run.yearChanges--;newDraw('year');render()});
+function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+(r.dailyDate?'Daily '+esc(r.dailyDate):new Date(r.date).toLocaleDateString())+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
+$('regularMode').addEventListener('click',()=>switchMode('regular'));
+$('dailyMode').addEventListener('click',()=>switchMode('daily'));
+$('dailyRounds').addEventListener('click',e=>{const b=e.target.closest('[data-daily-round]');if(b)goDailyRound(Number(b.dataset.dailyRound))});
+$('dailyClear').addEventListener('click',clearDailyPick);
+$('dailySubmit').addEventListener('click',submitDaily);
+$('skipTeam').addEventListener('click',()=>{if(isDaily()||run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
+$('changeYear').addEventListener('click',()=>{if(isDaily()||run.result||run.yearChanges<=0||!alternatives('year').length)return;run.yearChanges--;newDraw('year');render()});
 $('search').addEventListener('input',e=>{query=e.target.value;renderList()});
 $('prospects').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)selectPlayer(b.dataset.pick,b.dataset.role)});
-$('freeRedraw').addEventListener('click',()=>{if(run.result||availableSlots().length)return;const valid=drawCandidates().filter(d=>availableSlots(d).length);if(!valid.length)return;run.draw=balancedDraw(valid);query='';$('search').value='';persist();render()});
+$('freeRedraw').addEventListener('click',()=>{if(isDaily()||run.result||availableSlots().length)return;const valid=drawCandidates().filter(d=>availableSlots(d).length);if(!valid.length)return;run.draw=balancedDraw(valid);query='';$('search').value='';persist();render()});
 $('newDraft').addEventListener('click',()=>{if(!run.result&&picks().length&&!confirm('Start a new game? Your unfinished draft will be replaced.'))return;makeRun()});
-$('playAgain').addEventListener('click',()=>{makeRun();window.scrollTo({top:0,behavior:'smooth'})});
+$('playAgain').addEventListener('click',()=>{if(isDaily())switchMode('regular');else makeRun();window.scrollTo({top:0,behavior:'smooth'})});
 $('recapReplay').addEventListener('click',()=>$('playAgain').click());
 $('recapShare').addEventListener('click',()=>$('shareRun').click());
 $('shareRun').addEventListener('click',async()=>{const r=run.result;const message='Cacinator | '+r.wins+'–'+r.losses+' | '+r.rating+' OVR'+' | NCAA: '+postseasonResult(r.phases.find(p=>p.name==='National tournament'),r.champion)+'\n'+roster().map((p,i)=>SLOTS[i].short+' '+p.name+' ('+p.team+' '+season(p.year)+') — '+shownOVR(p)).join('\n')+'\n'+location.href;try{await navigator.clipboard.writeText(message);notify('Result copied.')}catch{notify('Could not copy result.')}});
 $('help').addEventListener('click',()=>$('helpDialog').showModal());$('history').addEventListener('click',showHistory);$('ratings').addEventListener('click',()=>$('ratingsDialog').showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
-if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.every(id=>id===null||byId.has(id))||!TEAMS[run.draw.team])makeRun();else{let recovered=false;for(const p of roster())if(recordBallDiscovery(p))recovered=true;if(recovered)persist();render();}
+if(saved.activeMode==='daily'){run=dailyRunFor(dailyDate());persist()}
+if(!validRun(run))makeRun();else{let recovered=false;if(!isDaily()||run.result)for(const p of roster())if(recordBallDiscovery(p))recovered=true;if(recovered)persist();render();}
 
 
 /* Draft motion: presentation only; never changes draw or simulation state. */
@@ -423,7 +519,7 @@ if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.
  const motion=(el,frames,options)=>{if(el&&!reduced()&&el.animate){for(const a of el.getAnimations())if(a.id==='draft-motion')a.cancel();const a=el.animate(frames,options);a.id='draft-motion';}};
  const timing={duration:600,easing:'cubic-bezier(.2,.75,.25,1)'};
  let previousTeam=$('drawTeam').textContent,previousEra=$('drawEra').textContent;
- let previousSlots=run.slots.slice(),previousResult=!!run.result;
+ let previousSlots=run.slots.slice(),previousResult=!!run.result,previousRunId=run.id;
  const originalRender=render;
  render=function(){
    originalRender();
@@ -437,11 +533,11 @@ if(!run||!Array.isArray(run.slots)||run.slots.length!==6||!run.draw||!run.slots.
      if(team!==previousTeam||era!==previousEra)motion($('prospects'),[{transform:'translateY(7px)',opacity:.35},{transform:'none',opacity:1}],timing);
    }
    run.slots.forEach((id,i)=>{if(id&&id!==previousSlots[i])motion($('roster').children[i],[{transform:'scale(.88)',opacity:.45},{transform:'scale(1.045)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:600,easing:'ease-out'});});
-   if(run.result&&!previousResult){
+   if(run.result&&!previousResult&&run.id===previousRunId){
      motion($('resultHero'),[{transform:'translateY(10px)',opacity:.3},{transform:'none',opacity:1}],{duration:700,easing:'ease-out'});
      revealSeason(run.result);
    }
-   previousTeam=team;previousEra=era;previousSlots=run.slots.slice();previousResult=!!run.result;
+   previousTeam=team;previousEra=era;previousSlots=run.slots.slice();previousResult=!!run.result;previousRunId=run.id;
  };
  const style=document.createElement('style');
  style.textContent='@media (prefers-reduced-motion: no-preference){button:not(:disabled){transition:transform 220ms ease,filter 220ms ease}button:not(:disabled):hover{filter:brightness(1.07)}button:not(:disabled):active{transform:scale(.96)}.lineup-slot.empty{transition:border-color 150ms ease}.lineup-slot.empty:hover{border-color:currentColor}}';

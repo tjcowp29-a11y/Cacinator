@@ -533,3 +533,27 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
  .ball-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:340px){.lineup-header h2{font-size:16px}.ball-collection-button{font-size:10px;gap:3px;padding:5px}.ball-collection-count{font-size:11px}.ball-collection-star{display:none}}
+
+/* Daily challenge: same six fixed schools/eras, reviewable before submit. */
+.game-mode-control{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:0 0 12px;background:#ead3ae;border:1px solid #b99c72;border-radius:12px;box-shadow:0 2px 0 #8d6c4032}
+.game-mode-control button{display:flex;justify-content:center;align-items:center;gap:7px;min-height:36px;border:1px solid transparent;border-radius:8px;font:800 15px/1.1 var(--display);color:#203a2b;background:transparent;cursor:pointer}
+.game-mode-control button[aria-pressed=true]{background:#192e23;color:#fff8e7;border-color:#294734;box-shadow:0 2px 2px #2a291b38}
+.game-mode-control small{font:700 10px/1.1 system-ui,sans-serif;border-radius:5px;padding:3px 5px;background:#fff3d8;color:#43381f;white-space:nowrap}
+.game-mode-control button[aria-pressed=true] small{background:#edcc7e;color:#31250f}
+.daily-result-label{background:#192e23;color:#f6d68c;padding:8px 12px;text-align:center;font:800 13px/1.2 system-ui,sans-serif;border-radius:10px 10px 0 0}
+.daily-rounds-panel[hidden],#drawActions[hidden],#steps[hidden],.daily-result-label[hidden]{display:none!important}
+.daily-rounds-panel{margin:0 0 10px}
+.daily-rounds-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#534731;font-size:12px;margin:5px 0 8px;font-weight:650}
+.daily-round-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.daily-option{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;min-height:76px;padding:7px 8px;color:#19241f;background:#fffaf0;border:1px solid #c6a97b;border-top:5px solid var(--daily-team);border-radius:9px;cursor:pointer;text-align:left;box-shadow:0 2px 0 #b69c702d}
+.daily-option strong{font:800 15px/1.1 var(--display);overflow-wrap:anywhere}
+.daily-option span{font-size:11px;color:#5d5547;font-weight:700}
+.daily-option small{font-size:11px;color:#6d6251;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.daily-option.chosen small{color:#23563f;font-weight:800}
+.daily-option.current{outline:2px solid #1d5037;outline-offset:0;background:#f9ebcd}
+.daily-option:focus-visible,.game-mode-control button:focus-visible{outline:2px solid #20573c;outline-offset:2px}
+.daily-round-actions{display:grid;grid-template-columns:1fr 2fr;gap:7px;margin:10px 0}
+.daily-round-actions button{border-radius:9px;min-height:40px;padding:8px 9px;font-size:14px;font-weight:800}
+.daily-round-actions button:disabled{opacity:.5;cursor:default}
+@media(max-width:480px){.game-mode-control{margin-bottom:9px}.game-mode-control button{font-size:14px;min-height:34px}.daily-option{padding:6px 5px;min-height:75px}.daily-option strong{font-size:13px}.daily-option small,.daily-option span{font-size:10px}.daily-rounds-meta{font-size:11px}.daily-round-actions button{font-size:13px}}
+@media(max-width:340px){.game-mode-control button{font-size:12px;gap:4px}.game-mode-control small{font-size:9px}.daily-option strong{font-size:12px}}
