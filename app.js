@@ -194,6 +194,7 @@ function postseasonJoke(p){
   case 'maxpoulton':return 'Ask him about corporate finance.';
   case 'evanflaks':return 'Dropped 32 on Bowdoin in 2025–26, including 26 in the first half. Now an associate consultant at Bain & Company.';
   case 'davidbrennan':return 'Somehow grabbed 28 rebounds vs Plattsburgh State on December 6, 2023.';
+  case 'trumanngettings':return 'Also played football at Tufts.';
   default:return '';
  }
 }
