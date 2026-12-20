@@ -1,4 +1,4 @@
-/* Guess the CAC: isolated, deterministic daily challenge. The draft is untouched. */
+/* Guess the CAC Player: isolated, deterministic daily challenge. The draft is untouched. */
 (function () {
   'use strict';
   const START='2026-12-19', LIMIT=8, DAY=86400000, KEY='cac-guess-v1';
@@ -66,7 +66,7 @@
   function resultText(record,puzzle,url){
     const byId=new Map(puzzle.pool.map(p=>[p.id,p]));
     const lines=record.guesses.map(id=>FIELDS.map(f=>({exact:'🟩','close-match':'🟨',none:'⬛'})[clue(byId.get(id),puzzle.answer,f).status]).join(''));
-    return (puzzle.sunday?'SICKO SUNDAY':'GUESS THE CAC')+' #'+String(puzzle.number).padStart(3,'0')+'\n'+(won(record,puzzle)?record.guesses.length:'X')+'/8 '+(record.silhouetteUsed?'👤 Silhouette':'👀 No look')+'\n'+lines.join('\n')+'\n'+url;
+    return (puzzle.sunday?'SICKO SUNDAY | GUESS THE CAC PLAYER':'GUESS THE CAC PLAYER')+' #'+String(puzzle.number).padStart(3,'0')+'\n'+(won(record,puzzle)?record.guesses.length:'X')+'/8 '+(record.silhouetteUsed?'👤 Silhouette':'👀 No look')+'\n'+lines.join('\n')+'\n'+url;
   }
   function recordsStats(records,date){
     const solved=Object.entries(records).filter(([d,r])=>d<=date&&r.won===true).sort(([a],[b])=>a.localeCompare(b));
@@ -100,23 +100,59 @@
     render();
   }
   function checkDate(){if(easternDate()!==puzzle.date){init();return false}return true}
+  // Keep the silhouette/question mark in place until the actual portrait is ready.
+  // The photo wipe and result text animate only on the transition to a finished game.
+  function completePortrait(){
+    if(!finished(record,puzzle))return;
+    const portrait=$('guessPortrait');
+    if(portrait.complete&&portrait.naturalWidth){
+      portrait.hidden=false;
+      $('guessPhotoFrame').classList.add('portrait-ready');
+      $('guessPhotoNote').textContent='Official roster photo';
+    }
+    $('guessHero').classList.add('reveal-ready');
+  }
   function renderPhoto(){
-    const done=finished(record,puzzle), img=$('guessPhoto'), question=$('guessQuestion');
-    const desired=done?'guess-portraits/'+puzzle.answer.asset+'.svg':visible?'guess-silhouettes/'+puzzle.answer.asset+'.svg':'';
-    img.alt=done?puzzle.answer.name+' roster headshot':'Mystery player silhouette';
-    if(desired){if(img.getAttribute('src')!==desired){img.hidden=true;question.hidden=false;img.src=desired}else if(img.complete&&img.naturalWidth){img.hidden=false;question.hidden=true}}
-    else{img.removeAttribute('src');img.hidden=true;question.hidden=false}
+    const done=finished(record,puzzle), img=$('guessPhoto'), question=$('guessQuestion'),portrait=$('guessPortrait');
+    const maskWanted=done?record.silhouetteUsed:visible;
+    const maskSrc=maskWanted?'guess-silhouettes/'+puzzle.answer.asset+'.svg':'';
+    if(maskSrc){
+      if(img.getAttribute('src')!==maskSrc){img.hidden=true;question.hidden=false;img.src=maskSrc}
+      else if(img.complete&&img.naturalWidth){img.hidden=false;question.hidden=true}
+    }else{img.removeAttribute('src');img.hidden=true;question.hidden=false}
     $('guessSilhouette').hidden=done;
     $('guessSilhouette').textContent=visible?'Hide silhouette':'Show silhouette';
-    $('guessPhotoNote').textContent=done?'Official roster photo':record.silhouetteUsed?'Silhouette used':'';
+    if(done){
+      const source='guess-portraits/'+puzzle.answer.asset+'.svg';
+      portrait.alt=puzzle.answer.name+' roster headshot';
+      $('guessPhotoNote').textContent='Revealing player…';
+      if(portrait.getAttribute('src')!==source){portrait.hidden=true;portrait.src=source}
+      if(portrait.complete&&portrait.naturalWidth)completePortrait();
+      // Even if a photo fails, never withhold the answer.
+      const day=puzzle.date;
+      setTimeout(()=>{if(puzzle.date===day&&finished(record,puzzle))completePortrait()},1250);
+    }else{
+      portrait.removeAttribute('src');portrait.hidden=true;portrait.alt='';
+      $('guessPhotoFrame').classList.remove('portrait-ready');
+      $('guessPhotoNote').textContent=record.silhouetteUsed?'Silhouette used':'';
+    }
   }
   $('guessPhoto').addEventListener('load',()=>{if($('guessPhoto').getAttribute('src')){$('guessPhoto').hidden=false;$('guessQuestion').hidden=true}});
-  $('guessPhoto').addEventListener('error',()=>{$('guessPhoto').hidden=true;$('guessQuestion').hidden=false;$('guessPhotoNote').textContent='Image unavailable';});
-  function render(){
+  $('guessPhoto').addEventListener('error',()=>{$('guessPhoto').hidden=true;$('guessQuestion').hidden=false;if(!finished(record,puzzle))$('guessPhotoNote').textContent='Image unavailable'});
+  $('guessPortrait').addEventListener('load',completePortrait);
+  $('guessPortrait').addEventListener('error',()=>{if(finished(record,puzzle)){$('guessPortrait').hidden=true;$('guessPhotoNote').textContent='Headshot unavailable';$('guessHero').classList.add('reveal-ready')}});
+  function render(animateReveal=false){
     const done=finished(record,puzzle), solved=won(record,puzzle);
+    const hero=$('guessHero');
+    hero.classList.toggle('is-complete',done);
+    hero.classList.toggle('is-solved',done&&solved);
+    hero.classList.toggle('animate-reveal',done&&animateReveal);
+    hero.classList.remove('reveal-ready');
+    if(!done)$('guessPhotoFrame').classList.remove('portrait-ready');
     $('guessHero').classList.toggle('sicko',puzzle.sunday);
-    $('guessKicker').textContent=puzzle.sunday?'SICKO SUNDAY • 5–15 MPG':'2026–27 • DAILY PLAYER';
-    $('guessTitle').replaceChildren(document.createTextNode(puzzle.sunday?'SICKO SUNDAY':'GUESS THE CAC'),el('span','','.'));
+    $('guessKicker').textContent=puzzle.sunday?'GUESS THE CAC PLAYER • 5–15 MPG':'2026–27 • DAILY PLAYER';
+    $('guessTitle').replaceChildren(document.createTextNode(puzzle.sunday?'SICKO SUNDAY | GUESS THE CAC PLAYER':'GUESS THE CAC PLAYER'),el('span','','.'));
+    $('guessSubtitle').hidden=done;
     $('guessSubtitle').textContent=puzzle.sunday?'Deep cuts only. Eight guesses.':'One mystery player. Eight guesses.';
     $('guessNumber').textContent='Puzzle #'+String(puzzle.number).padStart(3,'0');
     $('guessDate').textContent=new Date(puzzle.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
@@ -161,7 +197,12 @@
   $('guessOptions').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling)?.focus()}});
   $('guessForm').addEventListener('submit',e=>{
     e.preventDefault();if(!checkDate()||finished(record,puzzle)||!selected||record.guesses.includes(selected)||!puzzle.pool.some(p=>p.id===selected))return;
-    record.guesses.push(selected);record.won=won(record,puzzle);save();selected=null;$('guessSearch').value='';$('guessOptions').hidden=true;$('guessSearchStatus').textContent='';render();if(!finished(record,puzzle))$('guessSearch').focus();
+    record.guesses.push(selected);record.won=won(record,puzzle);save();selected=null;$('guessSearch').value='';$('guessOptions').hidden=true;$('guessSearchStatus').textContent='';
+    const done=finished(record,puzzle);render(done);
+    if(done){
+      const hero=$('guessHero');hero.focus({preventScroll:true});
+      hero.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }else $('guessSearch').focus();
   });
   $('guessSilhouette').addEventListener('click',()=>{if(!checkDate()||finished(record,puzzle))return;visible=!visible;if(visible){record.silhouetteUsed=true;save()}renderPhoto()});
   function shareMessage(){return resultText(record,puzzle,new URL('guess.html',location.href).href)}

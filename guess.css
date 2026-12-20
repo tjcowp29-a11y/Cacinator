@@ -59,3 +59,53 @@
 .guess-trophy-list{display:grid;gap:7px;margin:12px 0}.guess-trophy{display:flex;align-items:center;gap:12px;background:#f3eee2;border:1px solid #dad0ba;border-radius:8px;padding:10px}.guess-trophy.unlocked{border-color:#c49e53;background:#f7e8c6}.guess-trophy div:first-child{width:36px;font-size:24px;text-align:center}.guess-trophy strong{display:block;font-size:15px}.guess-trophy small{color:#686b62}
 @media(max-width:660px){.guess-hero{padding:16px;gap:10px}.guess-hero-copy>p:not(.guess-kicker){font-size:14px}.guess-photo-area{width:117px}.guess-photo-frame{width:89px;height:108px}.guess-photo-frame span{font-size:62px}.guess-silhouette{min-width:105px;font-size:12px}.guess-board{padding:11px}.guess-cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.guess-cell{min-height:43px}.guess-cell strong{font-size:15px}.guess-record{grid-template-columns:repeat(3,1fr);padding:12px}.guess-record button{grid-column:1/-1}.guess-legend{gap:7px}.game-mode-control.has-guess a,.game-mode-control.has-guess button{font-size:13px}.game-mode-control.has-guess small{display:none}}
 @media(max-width:365px){.guess-hero h1{font-size:31px}.guess-hero{padding:12px}.guess-photo-area{width:100px}.guess-kicker{font-size:11px}.guess-hero-copy>p:not(.guess-kicker){font-size:12px}.guess-pip{width:10px;height:10px}.guess-record{gap:4px}.game-mode-control.has-guess a,.game-mode-control.has-guess button{font-size:12px}}
+
+/* Completed puzzle: one clear reveal above the clues, with a real photo wipe. */
+.guess-hero{scroll-margin-top:12px}
+.guess-hero:focus{outline:none}
+.guess-hero-copy{min-width:0;flex:1}
+.guess-hero h1{font-size:clamp(32px,5.5vw,64px)}
+.guess-photo-frame{position:relative}
+.guess-photo-frame .guess-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#ead6ad;z-index:2}
+.guess-hero.is-complete{padding:24px 30px;align-items:center;gap:26px}
+.guess-hero.is-complete .guess-kicker{margin-bottom:4px}
+.guess-hero.is-complete h1{font:800 18px/1.1 var(--display);letter-spacing:.25px;margin:0 0 12px;color:#f4dfba}
+.guess-hero.is-complete .guess-photo-area{width:224px;flex-shrink:0}
+.guess-hero.is-complete .guess-photo-frame{width:200px;height:260px;border:2px solid #e5c47c;box-shadow:0 6px 16px #1119,0 0 0 5px #f3d79818}
+.guess-hero.sicko.is-complete .guess-photo-frame{border-color:#dbb8ff;box-shadow:0 6px 16px #1119,0 0 0 5px #dfb8ff20}
+.guess-hero .guess-result{margin:0;padding:0;background:none;border:0;border-radius:0;text-align:left;color:#fff7e4}
+.guess-hero .guess-result-kicker{display:inline-block;font:800 14px/1.1 var(--display);letter-spacing:1px;color:#f4dfbd;border:1px solid #e5c47c80;border-radius:5px;padding:6px 9px;background:#715b3450}
+.guess-hero.is-solved .guess-result-kicker{background:#e6c67a;color:#1b3020;border-color:#e6c67a}
+.guess-hero.sicko.is-solved .guess-result-kicker{background:#d9b6ff;color:#30183f;border-color:#d9b6ff}
+.guess-hero .guess-result h2{font:900 clamp(34px,5vw,64px)/1 var(--display);color:#fff7e4;word-break:normal;overflow-wrap:anywhere;margin:9px 0}
+.guess-hero .guess-result>p:not(.guess-result-kicker){font:700 14px/1.5 var(--text);color:#f4ead8;margin:3px 0}
+.guess-hero .guess-result a{color:#f8dfac;font-size:12px}
+.guess-hero .guess-share-row{justify-content:flex-start;flex-wrap:wrap;margin-top:14px;gap:8px}
+.guess-hero .guess-share-row .primary{background:#f2d596;color:#20372a;border-color:#f2d596}
+.guess-hero .guess-share-row .secondary{background:transparent;color:#fff6df;border-color:#e5c47c}
+.guess-hero .guess-share-row button:hover{filter:brightness(1.08)}
+.guess-hero .guess-share-row button:focus-visible{outline-color:#fff7df}
+.guess-hero.animate-reveal:not(.reveal-ready) .guess-result{opacity:0;transform:translateY(8px)}
+.guess-hero.animate-reveal.reveal-ready .guess-result{animation:guessAnswerIn .58s cubic-bezier(.2,.85,.22,1) .25s both}
+.guess-hero.animate-reveal .guess-photo-frame.portrait-ready .guess-portrait{animation:guessPortraitWipe .85s cubic-bezier(.35,.08,.22,1) both}
+.guess-hero.animate-reveal .guess-photo-frame.portrait-ready{animation:guessPhotoGlow .95s ease-out both}
+@keyframes guessPortraitWipe{from{clip-path:inset(100% 0 0 0);filter:brightness(.75)}to{clip-path:inset(0);filter:brightness(1)}}
+@keyframes guessAnswerIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes guessPhotoGlow{0%{box-shadow:0 0 0 0 #fce2a700}45%{box-shadow:0 0 0 6px #fce2a74a,0 0 24px #fce2a759}100%{box-shadow:0 6px 16px #1119,0 0 0 5px #f3d79818}}
+@media(max-width:660px){
+  .guess-hero h1{font-size:clamp(29px,7.1vw,42px)}
+  .guess-hero.is-complete{display:flex;flex-direction:column;gap:12px;padding:20px 16px}
+  .guess-hero.is-complete .guess-photo-area{order:-1;width:100%}
+  .guess-hero.is-complete .guess-photo-frame{width:155px;height:200px}
+  .guess-hero.is-complete .guess-hero-copy{width:100%;text-align:center}
+  .guess-hero.is-complete h1{font-size:16px;margin-bottom:10px}
+  .guess-hero .guess-result{text-align:center}
+  .guess-hero .guess-result h2{font-size:clamp(32px,9vw,48px)}
+  .guess-hero .guess-share-row,.guess-hero.is-complete .guess-meta{justify-content:center}
+  .guess-hero.is-complete .guess-meta{margin-top:10px}
+  .game-mode-control.has-guess a{line-height:1.05;padding:6px 4px;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .guess-hero.animate-reveal .guess-result,.guess-hero.animate-reveal:not(.reveal-ready) .guess-result{opacity:1;transform:none;animation:none!important}
+  .guess-hero.animate-reveal .guess-photo-frame,.guess-hero.animate-reveal .guess-photo-frame .guess-portrait{animation:none!important;clip-path:none!important;filter:none!important}
+}

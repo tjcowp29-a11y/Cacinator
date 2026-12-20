@@ -24,7 +24,7 @@ const p=core.choose('2026-12-20',snapshots);
 const model={guesses:[p.answer.id],silhouetteUsed:false,won:true};
 assert(core.finished(model,p)&&core.won(model,p));
 const shared=core.resultText(model,p,'https://example.com/guess.html');
-assert(!shared.includes(p.answer.name));assert(shared.includes('🟩'.repeat(8)));
+assert(!shared.includes(p.answer.name));assert(shared.includes('🟩'.repeat(8)));assert(shared.includes('GUESS THE CAC PLAYER'));
 assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-20').sundays,1);
 assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-21').streak,1);
 assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-22').streak,0);
