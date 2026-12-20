@@ -88,6 +88,7 @@
   try{
    const {wins,losses,rating}=daily.result;
    const data=await api(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,nickname,device:device(),slots:daily.slots,expected:{wins,losses,rating}})});
+   if(data.status==='saved')window.cacAnalytics?.track('leaderboard_submission',{game_mode:'daily'});
    const p=data.entry,all=receipts();all[date]={nickname:p.nickname,wins:p.wins,losses:p.losses,rating:p.rating};
    set(POSTED_KEY,JSON.stringify(all));set(NAME_KEY,p.nickname);updateCta();
    if(selectedDate()===date){page=1;await load()}

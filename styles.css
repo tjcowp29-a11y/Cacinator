@@ -581,3 +581,8 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
 @media(max-width:420px){.leaderboard-dialog{padding:14px}.leaderboard-heading h2{font-size:24px}.rank-head,.rank-row{grid-template-columns:30px minmax(0,1fr) 53px 39px;gap:5px}.rank-row strong{font-size:15px}.rank-record,.rank-ovr{font-size:17px}.rank-position{font-size:18px}.rank-lineup article{padding:7px 4px}.daily-rank-link{font-size:12px}}
 
 .spoiler-locked .rank-row{cursor:default}.spoiler-locked .rank-row strong:after{content:none}
+
+/* An unobtrusive, dismissible analytics preference; does not interrupt gameplay. */
+.analytics-notice{position:fixed;z-index:999;bottom:max(10px,env(safe-area-inset-bottom));right:10px;width:min(420px,calc(100vw - 20px));padding:12px 14px;background:#fffaf0;border:1px solid #b6a077;border-top:4px solid #245b40;border-radius:12px;box-shadow:0 4px 24px #162b2550;color:#20352a}
+.analytics-notice[hidden]{display:none!important}.analytics-notice p{font-size:13px;line-height:1.35;margin:0 0 9px}.analytics-notice p strong{font-weight:900}.analytics-notice>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}.analytics-notice button{min-height:38px;padding:7px 8px;font-size:13px;font-weight:800;border-radius:8px}
+@media(max-width:480px){.analytics-notice{padding:10px 12px}.analytics-notice p{font-size:12px}.analytics-notice button{min-height:35px}}

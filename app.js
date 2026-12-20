@@ -191,6 +191,9 @@ function selectPlayer(id,role){
  if(isDaily()&&previousSlot!==null&&previousSlot!==i)run.slots[previousSlot]=null;
  run.slots[i]=id;
  if(isDaily())run.roundSlots[run.activeRound]=i;
+ // Count a draft only after an actual legal pick, not an automatically created empty game.
+ if(!run.analyticsStarted&&window.cacAnalytics?.track('draft_start',{game_mode:isDaily()?'daily':'regular'}))run.analyticsStarted=true;
+ window.cacAnalytics?.track('player_pick',{game_mode:isDaily()?'daily':'regular',player_name:p.name,school:p.team,season:String(p.year),draft_position:SLOTS[i].short});
  const ballPick=knowsBall(p),newDiscovery=ballPick&&(isDaily()?!ballCollection().has(norm(p.name)):recordBallDiscovery(p));
  const rare=norm(p.name)==='davidstewart'&&p.team==='Colby';
  if(isDaily()){
@@ -237,7 +240,17 @@ function finishGame(){
  const wins=all.filter(g=>g.win===true).length,losses=all.filter(g=>g.win===false).length;
  return {ratingVersion:'rotation-v2',difficultyVersion:'championship-v7-nescac',rating,phases,wins,losses,champion:nationals.every(g=>g.win===true),confChamp};
 }
-function saveResult(){if(saved.runs.some(r=>r.id===run.id))return;saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);}
+function saveResult(){
+ if(saved.runs.some(r=>r.id===run.id))return;
+ saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);
+ const r=run.result,game_mode=isDaily()?'daily':'regular',event={game_mode,wins:r.wins,losses:r.losses,team_ovr:r.rating,conference_champion:r.confChamp?1:0,national_champion:r.champion?1:0,ball_knowledge_picks:roster().filter(p=>knowsBall(p)).length};
+ window.cacAnalytics?.track('draft_complete',event);
+ if(r.champion)window.cacAnalytics?.track('national_championship',event);
+ if(r.confChamp)window.cacAnalytics?.track('conference_championship',event);
+ if(r.wins===32&&r.losses===0&&r.champion)window.cacAnalytics?.track('perfect_season',event);
+ if(isDaily())window.cacAnalytics?.track('daily_challenge_complete',event);
+ roster().forEach((p,i)=>window.cacAnalytics?.track('lineup_player',{game_mode,player_name:p.name,school:p.team,season:String(p.year),draft_position:SLOTS[i].short}));
+}
 function postseasonResult(phase, champion){
  if(champion)return 'Champion';
  const game=phase?.games?.find(g=>g.win===false);
