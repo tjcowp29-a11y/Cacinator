@@ -153,7 +153,7 @@
     $('guessKicker').textContent=puzzle.sunday?'GUESS THE CAC PLAYER • 5–15 MPG':'2026–27 • DAILY PLAYER';
     $('guessTitle').replaceChildren(document.createTextNode(puzzle.sunday?'SICKO SUNDAY | GUESS THE CAC PLAYER':'GUESS THE CAC PLAYER'),el('span','','.'));
     $('guessSubtitle').hidden=done;
-    $('guessSubtitle').textContent=puzzle.sunday?'Deep cuts only. Eight guesses.':'One mystery player. Eight guesses.';
+    $('guessSubtitle').textContent='KYP — Know your personnel.';
     $('guessNumber').textContent='Puzzle #'+String(puzzle.number).padStart(3,'0');
     $('guessDate').textContent=new Date(puzzle.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
     $('guessCounter').textContent=record.guesses.length+' of '+LIMIT+' guesses';

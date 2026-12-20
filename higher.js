@@ -87,6 +87,18 @@ function makeRun(mode,seed,pool,snapshotDate){
 }
 // Short, handmade reveal lines. Never expose them before the answer.
 // Exact seasons are required for teammate jokes; wins refer to the stat, not the guess.
+function isDbsMatchup(a,b,c){
+ if(a[c]===b[c]||Math.abs(a[c]-b[c])<2)return false;
+ const w=a[c]>b[c]?a:b,l=w===a?b:a;
+ return (c==='rpg'&&w.primary==='G'&&['F','C'].includes(l.primary)&&w.rpg>=50&&w.ranks.rpg>=.79)||
+ (c==='apg'&&['F','C'].includes(w.primary)&&l.primary==='G'&&w.apg>=20&&w.ranks.apg>=.80)||
+ (c==='ppg'&&w.ppg>=80&&w.mpg+60<=l.mpg)||
+ (c==='mpg'&&w.mpg>=230&&w.ppg<=70&&l.ppg>=90);
+}
+function isKypMatchup(a,b,c){
+ const gap=Math.abs(a[c]-b[c]);
+ return gap>0&&gap<=({ppg:10,rpg:5,apg:3,mpg:10}[c]||0);
+}
 function commentaryFor(a,b,run){
  const c=run.category,delta=b[c]-a[c],winner=delta>0?b:delta<0?a:null,loser=delta>0?a:delta<0?b:null;
  const pro=p=>p&&['hankmorgan','sampeek'].includes(p.who);
@@ -112,6 +124,8 @@ function commentaryFor(a,b,run){
    if(p.who==='masondawkins'&&p.team==='Bowdoin'&&p.year===2026&&['ppg','rpg','apg'].includes(c)&&p===winner)
      add('dawkins-ft','Just don’t ask about the free throws.');
  }
+ if(isDbsMatchup(a,b,c)&&hash((run.seed||'')+'|'+run.round+'|dbs')%3!==0)add('dbs','DBS. Don’t be surprised.');
+ if(run.phase==='correct'&&isKypMatchup(a,b,c)&&hash((run.seed||'')+'|'+run.round+'|kyp')%3===0)add('kyp','KYP. Know your personnel.');
  const recent=new Set(run.history.slice(-10).map(h=>h.comment?.key).filter(Boolean));
  const special=candidates.find(x=>!recent.has(x.key));
  if(special)return special;
@@ -151,7 +165,7 @@ function shareText(run,url){
  return 'CAC HIGHER OR LOWER'+(run.mode==='daily'?' · DAILY '+run.seed.replace('daily-',''):'')+'\n'+category.label+' · '+run.streak+' correct in a row 🏀\n'+run.history.slice(-24).map(h=>h.correct?'🟩':'🟥').join('')+'\n'+url;
 }
 function validRun(run,lookup){return Boolean(run&&CAT[run.category]&&lookup.has(run.anchor)&&lookup.has(run.challenger)&&Array.isArray(run.used)&&Array.isArray(run.history)&&['question','correct','over'].includes(run.phase))}
-if(typeof module!=='undefined'&&module.exports){module.exports={CATEGORIES,START,easternDate,formatValue,season,hash,random,identity,poolFromRows,snapshotFor,bucketFor,pairOutlier,selectChallenger,makeRun,answerRun,advanceRun,shareText,validRun,commentaryFor};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={CATEGORIES,START,easternDate,formatValue,season,hash,random,identity,poolFromRows,snapshotFor,bucketFor,pairOutlier,selectChallenger,makeRun,answerRun,advanceRun,shareText,validRun,commentaryFor,isDbsMatchup,isKypMatchup};return}
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const pools=new Map();

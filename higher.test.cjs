@@ -80,3 +80,31 @@ for(const [cat,players,expected] of [['apg',lowAssists,['Swing the rock, fellas.
  assert(expected.every(x=>lines.has(x)));
 }
 console.log('PASS: both low-stat comeback variations.');
+let rarePairs=0,dbsLines=0;
+for(let i=0;i<80;i++){
+ const run=core.makeRun('classic','dbs-test-'+i,pool,snap.effective);
+ for(let j=0;j<15;j++){
+  const a=lookup.get(run.anchor),b=lookup.get(run.challenger),rare=core.isDbsMatchup(a,b,run.category);
+  if(rare)rarePairs++;
+  core.answerRun(run,lookup,b[run.category]>=a[run.category]?'higher':'lower');
+  if(run.history.at(-1).comment?.key==='dbs'){assert(rare);dbsLines++}
+  core.advanceRun(run,pool,lookup);
+ }
+}
+assert(rarePairs>0&&dbsLines>0&&dbsLines<rarePairs&&dbsLines/1200>=.02&&dbsLines/1200<.09);
+console.log('PASS: Rare-only DBS commentary:',dbsLines,'of 1200 rounds (',rarePairs,'qualifying rare comparisons).');
+let kypLines=0,eligibleKyp=0;
+for(let i=0;i<80;i++){
+ const run=core.makeRun('classic','kyp-test-'+i,pool,snap.effective);
+ for(let j=0;j<15;j++){
+  const a=lookup.get(run.anchor),b=lookup.get(run.challenger),close=core.isKypMatchup(a,b,run.category);
+  if(close)eligibleKyp++;
+  core.answerRun(run,lookup,b[run.category]>=a[run.category]?'higher':'lower');
+  if(run.history.at(-1).comment?.key==='kyp'){assert(close);kypLines++}
+  core.advanceRun(run,pool,lookup);
+ }
+}
+assert(kypLines>0&&kypLines<eligibleKyp);
+const kypLoser=compare(low,person('Trumann Gettings',2022),'ppg');
+assert(core.answerRun(kypLoser,lookup,'lower'));assert.notEqual(kypLoser.history.at(-1).comment?.key,'kyp');
+console.log('PASS: KYP reaction triggers only on close correct guesses:',kypLines,'of 1200 rounds.');
