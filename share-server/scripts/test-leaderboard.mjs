@@ -30,7 +30,9 @@ res=await POST(request(payload));assert.equal(res.status,201);assert.equal((awai
 res=await POST(request({...payload,nickname:'OtherName'}));assert.equal(res.status,200);assert.equal((await res.json()).entry.nickname,'CACLegend');
 res=await POST(request({...payload,device:'22222222-2222-2222-2222-222222222222'}));assert.equal(res.status,409);
 res=await POST(request({...payload,nickname:'Second',device:'22222222-2222-2222-2222-222222222222'}));assert.equal(res.status,201);
-res=await GET(new Request(url+'?date='+today));const body=await res.json();assert.equal(body.total,2);assert.equal(body.entries[0].rank,1);assert.equal(body.entries[1].rank,1);
+res=await POST(request({...payload,nickname:'',device:'33333333-3333-3333-3333-333333333333'}));assert.equal(res.status,201);const anonymous=(await res.json()).entry;assert.match(anonymous.nickname,/^CAC Fan #[A-F0-9]{10}$/);
+res=await POST(request({...payload,nickname:'',device:'33333333-3333-3333-3333-333333333333'}));assert.equal(res.status,200);assert.equal((await res.json()).entry.nickname,anonymous.nickname);
+res=await GET(new Request(url+'?date='+today));const body=await res.json();assert.equal(body.total,3);assert(body.entries.every(p=>p.rank===1));
 res=await GET(new Request(url+'?date=2020-01-01'));assert.equal((await res.json()).total,0);
 assert.equal(OPTIONS(new Request(url,{method:'OPTIONS',headers:{origin}})).headers.get('access-control-allow-origin'),origin);
-console.log('PASS: 28 daily slates, exact score parity, invalid lineup and false-score rejection, duplicate browser, duplicate nickname, archive, tied rank, CORS and unconfigured storage.');
+console.log('PASS: 28 daily slates, exact score parity, invalid lineup and false-score rejection, duplicate browser, duplicate nickname, anonymous automatic aliases, archive, tied rank, CORS and unconfigured storage.');

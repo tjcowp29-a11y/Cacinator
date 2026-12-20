@@ -73,15 +73,24 @@ function goDailyRound(index){
  if(!currentDaily()||!Number.isInteger(index)||index<0||index>5)return;
  dismissBallPick();run.activeRound=index;run.draw=run.dailyDraws[index];resetSearch();persist();render();
 }
-function clearDailyPick(){
- if(!currentDaily())return;const slot=dailyCurrentSlot();if(slot===null)return;
- dismissBallPick();run.slots[slot]=null;run.roundSlots[run.activeRound]=null;persist();render();
+function clearDailyPick(index=run.activeRound){
+ if(!currentDaily()||!Number.isInteger(index)||index<0||index>5)return;
+ const slot=run.roundSlots[index];if(slot===null)return;
+ const player=byId.get(run.slots[slot]);
+ dismissBallPick();run.slots[slot]=null;run.roundSlots[index]=null;
+ // Stay on the cleared school and reset the search, without changing any other pick.
+ run.activeRound=index;run.draw=run.dailyDraws[index];resetSearch();persist();render();
+ document.querySelector('[data-daily-round="'+index+'"]')?.focus({preventScroll:true});
+ if(player)notify(player.name+' cleared. Choose a replacement.');
 }
 function submitDaily(){
  if(!currentDaily()||!run.slots.every(Boolean)||!run.roundSlots.every(s=>s!==null)||!validDailyRun(run,run.dailyDate))return;
+ const name=$('dailyNickname').value.trim();
+ run.rankAutoSubmit=true;run.rankNickname=/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,19}$/.test(name)?name:'';
  dismissBallPick();run.result=finishGame();run.result.dailyDate=run.dailyDate;
  for(const p of roster())recordBallDiscovery(p);
  saveResult();persist();render();window.scrollTo({top:0,behavior:'smooth'});
+ window.cacLeaderboard?.submitLocked(run.dailyDate);
 }
 function roster(){return run.slots.map(id=>byId.get(id)||null)}
 function picks(){return roster().filter(Boolean)}
@@ -164,11 +173,14 @@ function renderDailyRounds(){
  $('dailyRoundsDate').textContent=dailyDateLabel(run.dailyDate);
  $('dailyRounds').innerHTML=run.dailyDraws.map((d,index)=>{
   const slot=run.roundSlots[index],p=slot===null?null:byId.get(run.slots[slot]),active=index===run.activeRound;
-  return '<button type="button" class="daily-option'+(active?' current':'')+(p?' chosen':'')+'" data-daily-round="'+index+'" aria-pressed="'+active+'" style="--daily-team:'+TEAMS[d.team].color+'"><strong>'+esc(d.team)+'</strong><span>'+season(d.year)+'</span><small>'+(p?esc(p.name)+' · '+esc(SLOTS[slot].short==='6'?'6th':SLOTS[slot].short):'Choose player')+'</small></button>';
+  const option='<button type="button" class="daily-option'+(active?' current':'')+(p?' chosen':'')+'" data-daily-round="'+index+'" aria-pressed="'+active+'" style="--daily-team:'+TEAMS[d.team].color+'"><strong>'+esc(d.team)+'</strong><span>'+season(d.year)+'</span><small>'+(p?esc(p.name)+' · '+esc(SLOTS[slot].short==='6'?'6th':SLOTS[slot].short):'Choose player')+'</small></button>';
+  const clear=p?'<button type="button" class="daily-pick-clear" data-daily-clear="'+index+'" aria-label="Clear '+esc(p.name)+' from '+esc(d.team)+'" title="Clear pick">×</button>':'';
+  return '<div class="daily-option-wrap'+(p?' has-pick':'')+'">'+option+clear+'</div>';
  }).join('');
+ const picked=picks().length;
  $('dailyClear').disabled=dailyCurrentSlot()===null;
- $('dailySubmit').disabled=picks().length!==6;
- $('dailySubmit').textContent=picks().length===6?'Lock in lineup':'Lock lineup ('+picks().length+'/6)';
+ $('dailySubmit').disabled=picked!==6;
+ $('dailySubmit').textContent=picked===6?'Lock & post result':'Lock lineup ('+picked+'/6)';
 }
 function renderList(){
  const palette={"Amherst":["#633399","#ffffff"],"Bates":["#881c36","#ffffff"],"Bowdoin":["#171717","#ffffff"],"Colby":["#004b91","#ffffff"],"Conn. College":["#004b76","#ffffff"],"Hamilton":["#0055a5","#ffffff"],"Middlebury":["#123e68","#ffffff"],"Trinity":["#004477","#ffcf40"],"Tufts":["#417fa6","#ffffff"],"Wesleyan":["#b51232","#ffffff"],"Williams":["#542785","#ffd33d"]};
@@ -521,8 +533,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ballPickPopup')
 function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+(r.dailyDate?'Daily '+esc(r.dailyDate):new Date(r.date).toLocaleDateString())+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
 $('regularMode').addEventListener('click',()=>switchMode('regular'));
 $('dailyMode').addEventListener('click',()=>switchMode('daily'));
-$('dailyRounds').addEventListener('click',e=>{const b=e.target.closest('[data-daily-round]');if(b)goDailyRound(Number(b.dataset.dailyRound))});
-$('dailyClear').addEventListener('click',clearDailyPick);
+$('dailyRounds').addEventListener('click',e=>{const c=e.target.closest('[data-daily-clear]');if(c){clearDailyPick(Number(c.dataset.dailyClear));return}const b=e.target.closest('[data-daily-round]');if(b)goDailyRound(Number(b.dataset.dailyRound))});
+$('dailyClear').addEventListener('click',()=>clearDailyPick());
 $('dailySubmit').addEventListener('click',submitDaily);
 $('skipTeam').addEventListener('click',()=>{if(isDaily()||run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});
 $('changeYear').addEventListener('click',()=>{if(isDaily()||run.result||run.yearChanges<=0||!alternatives('year').length)return;run.yearChanges--;newDraw('year');render()});

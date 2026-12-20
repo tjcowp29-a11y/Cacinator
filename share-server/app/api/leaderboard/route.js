@@ -55,19 +55,21 @@ export async function POST(req){
  }catch{return json(req,{error:'Invalid request.'},400)}
  if(!body||typeof body!=='object')return json(req,{error:'Invalid request.'},400);
  const {date,slots,device,expected}=body;
- const nickname=typeof body.nickname==='string'?body.nickname.trim():'';
+ const requested=typeof body.nickname==='string'?body.nickname.trim():'';
  if(date!==dailyDate())return json(req,{error:'Only today’s daily challenge can be submitted.'},400);
- if(!/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,19}$/.test(nickname))return json(req,{error:'Use 2–20 letters, numbers, spaces, dots, underscores or hyphens.'},400);
+ if(requested&&!/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,19}$/.test(requested))return json(req,{error:'Use 2–20 letters, numbers, spaces, dots, underscores or hyphens.'},400);
  if(typeof device!=='string'||!/^[a-f0-9-]{36}$/.test(device))return json(req,{error:'Invalid browser identifier.'},400);
  let result;
  try{result=scoreLineup(date,slots)}catch{return json(req,{error:'Daily lineup could not be verified.'},400)}
  if(!result)return json(req,{error:'This lineup does not match today’s six schools and years.'},400);
  if(!expected||['wins','losses','rating'].some(k=>result[k]!==expected[k]))return json(req,{error:'Your game and the leaderboard use different scoring data. Refresh the game; your existing result remains saved.'},409);
- const entry={nickname,...result};
  const deviceHash=createHash('sha256').update(device).digest('hex');
+ // Stable anonymous alias derived from the hashed browser token, never the raw token.
+ const nickname=requested||'CAC Fan #'+deviceHash.slice(0,10).toUpperCase();
+ const entry={nickname,...result};
  try{
   const [status,stored]=await redis(['EVAL',WRITE_LUA,3,...keys(date),nickname.toLowerCase(),deviceHash,JSON.stringify(entry),result.wins*100+result.rating]);
-  if(status==='nickname_taken')return json(req,{error:'That nickname is already on today’s leaderboard. Pick another.'},409);
+  if(status==='nickname_taken')return json(req,{code:'nickname_taken',error:'That nickname is already on today’s leaderboard. Pick another.'},409);
   if(status!=='saved'&&status!=='existing')throw Error('Unexpected submission status');
   return json(req,{status,entry:JSON.parse(stored)},status==='saved'?201:200);
  }catch(e){console.error('Leaderboard submission failed',e.message);return json(req,{error:'Could not submit. Your result is saved; try again shortly.'},503)}

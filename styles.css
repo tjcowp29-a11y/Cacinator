@@ -590,3 +590,23 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
 /* A little NESCAC humor after an especially rough season. */
 #resultHero .season-chirp{max-width:95%;margin:3px auto 0;color:#e8d3a4;font:800 clamp(15px,3.5vw,22px)/1.25 "Barlow",Arial,sans-serif;letter-spacing:0;text-align:center;text-transform:none;overflow-wrap:anywhere}
 #resultHero.season-revealing .season-chirp{visibility:hidden}
+
+/* Daily editing and automatic public leaderboard submission. */
+.daily-option-wrap{position:relative;min-width:0;display:flex}
+.daily-option-wrap .daily-option{width:100%;height:100%;flex:1}
+.daily-option-wrap.has-pick .daily-option{padding-right:30px}
+.daily-pick-clear{position:absolute;top:8px;right:3px;width:30px;height:30px;border:1px solid #c8ae87;border-radius:8px;background:#fbecd2;color:#6b432c;font:900 22px/1 "Barlow",Arial,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:1}
+.daily-pick-clear:hover,.daily-pick-clear:active{background:#963f39;border-color:#963f39;color:white}
+.daily-pick-clear:focus-visible{outline:2px solid #245b40;outline-offset:2px}
+.daily-name-settings{margin:9px 0 5px;padding:6px 9px;border:1px solid #cdb18a;border-radius:8px;background:#f9eed8;color:#35503c;font-size:12px}
+.daily-name-settings summary{font-weight:800;cursor:pointer}
+.daily-name-settings label{display:block;margin:8px 0 4px;font-weight:800}
+.daily-name-settings input{width:100%;min-height:38px;padding:7px 9px;border:1px solid #b9aa80;border-radius:7px;font-size:16px;background:#fffdf6;color:#20352a}
+.daily-name-settings small{display:block;margin-top:4px;color:#655a44;font-size:11px}
+.daily-name-settings input[aria-invalid=true]{border-color:#a63c38}
+.daily-post-note{font-size:11px;line-height:1.28;color:#594c37;margin:0 0 8px}
+.daily-rank-status{font-size:12px;line-height:1.3;color:#214d34;font-weight:700;text-align:center;margin:-3px 0 10px}
+.daily-rank-status[hidden]{display:none!important}
+@media(max-width:480px){.daily-option-wrap.has-pick .daily-option{padding-right:25px}.daily-pick-clear{width:25px;height:28px;right:2px;top:7px;font-size:19px}.daily-option small{overflow-wrap:anywhere}}
+
+.daily-pick-clear::after{content:'';position:absolute;inset:-3px;border-radius:10px}

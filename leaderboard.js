@@ -4,7 +4,9 @@
  const API='https://cacinator.vercel.app/api/leaderboard';
  const DEVICE_KEY='cacinator-rank-device-v1',NAME_KEY='cacinator-rank-nickname-v1',POSTED_KEY='cacinator-rank-receipts-v1';
  const dialog=$('leaderboardDialog'),status=$('rankStatus'),entries=$('rankEntries'),form=$('rankSubmitForm'),receipt=$('rankReceipt');
- let page=1,total=0,pageSize=50,requestId=0,posting=false;
+ let page=1,total=0,pageSize=50,requestId=0,postingDate=null;
+ const autoAttempted=new Set(),postErrors=new Map();
+ const validName=name=>name===''||/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,19}$/.test(name);
  function get(key){try{return localStorage.getItem(key)||''}catch{return ''}}
  function set(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
  function receipts(){try{return JSON.parse(get(POSTED_KEY))||{}}catch{return {}}}
@@ -19,17 +21,21 @@
  function selectedDate(){return $('rankDate').value}
  function localResult(date){const daily=saved.dailyRuns[date];return daily?.result&&daily.slots?.every(Boolean)?daily:null}
  function updateSubmit(){
-  const date=selectedDate(),today=dailyDate(),posted=receipts()[date],current=date===today&&localResult(date);
-  form.hidden=!current||!!posted;
+  const date=selectedDate(),today=dailyDate(),posted=receipts()[date],current=date===today&&localResult(date),posting=postingDate===date;
+  form.hidden=!current||!!posted||posting;
   receipt.hidden=!posted;
-  if(posted)receipt.textContent='Posted as '+posted.nickname+' · '+posted.wins+'–'+posted.losses+' · '+posted.rating+' OVR';
+  if(posted)receipt.textContent='Posted as '+posted.nickname+' · '+posted.wins+'–'+posted.losses+' · '+posted.rating+' OVR'+(posted.nameFallback?' (nickname already taken)':'');
   $('rankSubmit').disabled=posting;
-  $('rankSubmit').textContent=posting?'Posting…':'Post result';
+  $('rankSubmit').textContent=postErrors.has(date)?'Retry submission':'Post result';
   $('rankNextDay').disabled=date>=today;
  }
  function updateCta(){
-  const btn=$('dailyResultRanks');btn.hidden=!(isDaily()&&run.result);
-  if(!btn.hidden){const p=receipts()[run.dailyDate];btn.innerHTML='<span aria-hidden="true">🏆</span> '+(p||run.dailyDate!==dailyDate()?'View leaderboard':'Join today’s leaderboard')}
+  const btn=$('dailyResultRanks'),note=$('dailyRankStatus');btn.hidden=!(isDaily()&&run.result);note.hidden=btn.hidden;
+  if(btn.hidden)return;
+  const date=run.dailyDate,p=receipts()[date],posting=postingDate===date,err=postErrors.get(date),expired=date!==dailyDate();
+  btn.innerHTML='<span aria-hidden="true">🏆</span> '+(p||expired?'View leaderboard':posting?'Posting result…':err?'Leaderboard · Retry':'View leaderboard');
+  note.textContent=p?'Posted as '+p.nickname+(p.nameFallback?' · nickname was taken':''):posting?'Submitting your lineup automatically…':err?err+' Your result is saved; tap the leaderboard to retry.':expired?'':run.rankAutoSubmit?'Ready to submit to the public leaderboard.':'Your saved result can still be posted.';
+  note.hidden=!note.textContent;
  }
  function teamColor(team){return TEAMS[team]?.color||'#29543c'}
  function lineupMarkup(entry){
@@ -54,18 +60,18 @@
  async function api(url,options){
   const response=await fetch(url,{...options,signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(10000):undefined});
   let data;try{data=await response.json()}catch{throw Error('Leaderboard is not available yet.')}
-  if(!response.ok)throw Error(data.error||'Leaderboard unavailable.');
+  if(!response.ok){const err=Error(data.error||'Leaderboard unavailable.');err.code=data.code;throw err}
   return data;
  }
  async function load(){
   const date=selectedDate(),id=++requestId;
   entries.innerHTML='';$('rankPagination').hidden=true;status.textContent='Loading rankings…';updateSubmit();
-  try{const data=await api(API+'?date='+encodeURIComponent(date)+'&page='+page);if(id!==requestId)return;renderRows(data)}
+  try{const data=await api(API+'?date='+encodeURIComponent(date)+'&page='+page);if(id!==requestId)return;renderRows(data);if(postingDate===date&&!receipts()[date])status.textContent='Verifying your lineup…';else if(postErrors.has(date))status.textContent=postErrors.get(date)+' Your result is saved; retry below.'}
   catch(e){if(id===requestId)status.textContent=e.message||'Could not load the leaderboard.'}
  }
  function open(){
   $('rankDate').max=dailyDate();$('rankDate').value=isDaily()?run.dailyDate:dailyDate();
-  $('rankNickname').value=get(NAME_KEY);page=1;dialog.showModal();load();
+  $('rankNickname').value=localResult(selectedDate())?.rankNickname??get(NAME_KEY);page=1;dialog.showModal();load();
  }
  function changeDay(delta){
   const date=new Date(selectedDate()+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+delta);
@@ -79,23 +85,57 @@
  $('rankNextDay').addEventListener('click',()=>changeDay(1));
  $('rankPrevPage').addEventListener('click',()=>{if(page>1){page--;load()}});
  $('rankNextPage').addEventListener('click',()=>{if(page*pageSize<total){page++;load()}});
- form.addEventListener('submit',async e=>{
-  e.preventDefault();if(posting)return;
-  const date=selectedDate(),daily=localResult(date),nickname=$('rankNickname').value.trim();
-  if(!daily||date!==dailyDate())return;
-  if(!/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,19}$/.test(nickname)){status.textContent='Use 2–20 letters, numbers, spaces, dots, underscores or hyphens.';return}
-  posting=true;updateSubmit();status.textContent='Verifying lineup…';
+ async function postResult(date,nickname){
+  const daily=localResult(date);
+  if(!daily||date!==dailyDate()||receipts()[date]||postingDate!==null)return;
+  postingDate=date;postErrors.delete(date);updateCta();updateSubmit();
+  if(dialog.open&&selectedDate()===date)status.textContent='Verifying lineup…';
   try{
-   const {wins,losses,rating}=daily.result;
-   const data=await api(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,nickname,device:device(),slots:daily.slots,expected:{wins,losses,rating}})});
+   const {wins,losses,rating}=daily.result,token=device();
+   const payload={date,nickname,device:token,slots:daily.slots,expected:{wins,losses,rating}};
+   const send=body=>api(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   let data,nameFallback=false;
+   try{data=await send(payload)}catch(err){
+    if(nickname&&err.code==='nickname_taken'){data=await send({...payload,nickname:''});nameFallback=true}
+    else throw err;
+   }
    if(data.status==='saved')window.cacAnalytics?.track('leaderboard_submission',{game_mode:'daily'});
-   const p=data.entry,all=receipts();all[date]={nickname:p.nickname,wins:p.wins,losses:p.losses,rating:p.rating};
-   set(POSTED_KEY,JSON.stringify(all));set(NAME_KEY,p.nickname);updateCta();
-   if(selectedDate()===date){page=1;await load()}
-  }catch(err){if(selectedDate()===date)status.textContent=err.message||'Could not post your result.'}
-  finally{posting=false;updateSubmit()}
+   const p=data.entry,all=receipts();all[date]={nickname:p.nickname,wins:p.wins,losses:p.losses,rating:p.rating,nameFallback};
+   set(POSTED_KEY,JSON.stringify(all));
+   if(dialog.open&&selectedDate()===date){page=1;await load()}
+  }catch(err){
+   const message=err.message||'Could not post your result.';
+   postErrors.set(date,message);
+   if(dialog.open&&selectedDate()===date)status.textContent=message+' Your result is saved; retry below.';
+  }finally{postingDate=null;updateCta();updateSubmit()}
+ }
+ function submitLocked(date){
+  const daily=localResult(date);
+  if(!daily?.rankAutoSubmit||receipts()[date]||autoAttempted.has(date)||date!==dailyDate())return;
+  autoAttempted.add(date);const name=String(daily.rankNickname||'').trim();
+  return postResult(date,validName(name)?name:'');
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const date=selectedDate(),daily=localResult(date),nickname=$('rankNickname').value.trim();
+  if(!daily||date!==dailyDate()||postingDate!==null)return;
+  if(!validName(nickname)){status.textContent='Use 2–20 letters, numbers, spaces, dots, underscores or hyphens, or leave blank.';return}
+  // Older daily results are never posted until their owner explicitly requests it.
+  daily.rankAutoSubmit=true;daily.rankNickname=nickname;set(NAME_KEY,nickname);persist();
+  autoAttempted.add(date);await postResult(date,nickname);
  });
+ const draftName=$('dailyNickname'),hint=$('dailyNicknameHint');
+ draftName.value=get(NAME_KEY);
+ draftName.addEventListener('input',()=>{
+  const name=draftName.value.trim(),valid=validName(name);
+  draftName.setAttribute('aria-invalid',String(!valid));
+  hint.textContent=valid?'2–20 letters, numbers, spaces, dots, underscores or hyphens.':'Invalid nickname. Your result will post anonymously unless you fix it.';
+  if(valid)set(NAME_KEY,name);
+ });
+ window.cacLeaderboard={submitLocked};
  const previousRender=render;
  render=function(){previousRender();updateCta()};
  updateCta();
+ // Retry an explicitly locked, unposted result after a reload; never auto-post older manual-only results.
+ submitLocked(dailyDate());
 })();
