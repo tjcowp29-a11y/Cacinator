@@ -104,6 +104,8 @@ function commentaryFor(a,b,run){
  const pro=p=>p&&['hankmorgan','sampeek'].includes(p.who);
  const candidates=[];
  const add=(key,text)=>candidates.push({key,text});
+ // Equivalent large misses in each category (stats are stored as tenths).
+ if(run.phase==='over'&&Math.abs(delta)>=({ppg:40,rpg:20,apg:12,mpg:55}[c]||Infinity))add('dbs-miss','DBS. Don’t be surprised.');
  const lowAssists=c==='apg'&&a.apg<11&&b.apg<11;
  const lowRebounds=c==='rpg'&&a.rpg<10&&b.rpg<10;
  const gettings=[a,b].find(p=>p.who==='trumanngettings');

@@ -108,3 +108,16 @@ assert(kypLines>0&&kypLines<eligibleKyp);
 const kypLoser=compare(low,person('Trumann Gettings',2022),'ppg');
 assert(core.answerRun(kypLoser,lookup,'lower'));assert.notEqual(kypLoser.history.at(-1).comment?.key,'kyp');
 console.log('PASS: KYP reaction triggers only on close correct guesses:',kypLines,'of 1200 rounds.');
+
+for(const [c,margin] of Object.entries({ppg:40,rpg:20,apg:12,mpg:55})){
+ const a=pool.find(p=>pool.some(q=>q.who!==p.who&&q[c]===p[c]+margin));
+ const b=pool.find(q=>q.who!==a.who&&q[c]===a[c]+margin);
+ for(const [anchor,challenger,direction] of [[a,b,'lower'],[b,a,'higher']]){
+  const r=compare(anchor,challenger,c);core.answerRun(r,lookup,direction);
+  assert.equal(r.phase,'over');assert.equal(r.history.at(-1).comment.key,'dbs-miss');
+ }
+ const r=compare(a,b,c);core.answerRun(r,lookup,'higher');assert.notEqual(r.history.at(-1).comment?.key,'dbs-miss');
+ const boundaryA=pool.find(p=>pool.some(q=>q.who!==p.who&&q[c]===p[c]+margin-1)),boundaryB=pool.find(q=>q.who!==boundaryA.who&&q[c]===boundaryA[c]+margin-1);
+ const boundary=compare(boundaryA,boundaryB,c);core.answerRun(boundary,lookup,'lower');assert.notEqual(boundary.history.at(-1).comment?.key,'dbs-miss');
+}
+console.log('PASS: category-scaled DBS on incorrect guesses (4 PPG, 2 RPG, 1.2 APG, 5.5 MPG).');
