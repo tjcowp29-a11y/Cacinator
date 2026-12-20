@@ -55,3 +55,28 @@ console.log('PASS: curated player/season/stat commentary, recent-joke suppressio
 const bigMinutes=pool.find(p=>p.mpg>=340&&!['hankmorgan','sampeek'].includes(p.who)),smallMinutes=pool.find(p=>p.mpg<=200&&!['hankmorgan','sampeek'].includes(p.who));
 let water;for(let i=0;i<50;i++){const r=compare(smallMinutes,bigMinutes,'mpg');r.seed='water-'+i;core.answerRun(r,lookup,'higher');if(r.history.at(-1).comment?.key==='water-break'){water=r.history.at(-1).comment.text;break;}}
 assert(water&&water.includes(smallMinutes.name)&&water.includes(bigMinutes.name));console.log('PASS: name-specific water-break joke on large minutes gaps.');
+
+const getting=person('Trumann Gettings',2022);
+const small=pool.find(p=>p.rpg<getting.rpg&&p.apg<getting.apg&&!['hankmorgan','sampeek','trumanngettings'].includes(p.who));
+const big=pool.find(p=>p.rpg>getting.rpg&&p.apg>getting.apg&&!['hankmorgan','sampeek'].includes(p.who));
+for(const cat of ['rpg','apg']){
+ for(const [other,expected] of [[small,'Gettings more'],[big,'Gettings fewer']]){
+  for(const [a,b] of [[other,getting],[getting,other]]){
+   const r=compare(a,b,cat);assert(core.answerRun(r,lookup,b[cat]>=a[cat]?'higher':'lower'));assert(r.history.at(-1).comment.text.includes(expected));
+  }
+ }
+}
+const lowAssists=pool.filter(p=>p.apg<11&&p.who!=='trumanngettings'),lowRebounds=pool.filter(p=>p.rpg<10);
+for(const [cat,players,key] of [['apg',lowAssists,'swing-rock'],['rpg',lowRebounds,'crash-glass']]){
+ const a=players[0],b=players.find(p=>p.who!==a.who);const r=compare(a,b,cat);
+ core.answerRun(r,lookup,b[cat]>=a[cat]?'higher':'lower');assert.equal(r.history.at(-1).comment.key,key);
+}
+const lowGettings=person('Trumann Gettings',2021),otherLow=pool.find(p=>p.apg<11&&p.who!=='trumanngettings');const r=compare(lowGettings,otherLow,'apg');core.answerRun(r,lookup,otherLow.apg>=lowGettings.apg?'higher':'lower');assert.match(r.history.at(-1).comment.text,/Gettings.*Swing the rock/);
+console.log('PASS: Gettings wordplay for both directions and both stats, sub-1.1 APG and sub-1 RPG commentary.');
+
+for(const [cat,players,expected] of [['apg',lowAssists,['Swing the rock, fellas.','Ballhogs.']],['rpg',lowRebounds,['Somebody crash the glass!','Box out, fellas.']]]){
+ const a=players[0],b=players.find(p=>p.who!==a.who),lines=new Set();
+ for(let i=0;i<20;i++){const r=compare(a,b,cat);r.seed='variant-'+i;core.answerRun(r,lookup,b[cat]>=a[cat]?'higher':'lower');lines.add(r.history.at(-1).comment.text)}
+ assert(expected.every(x=>lines.has(x)));
+}
+console.log('PASS: both low-stat comeback variations.');

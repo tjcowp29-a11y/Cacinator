@@ -92,6 +92,15 @@ function commentaryFor(a,b,run){
  const pro=p=>p&&['hankmorgan','sampeek'].includes(p.who);
  const candidates=[];
  const add=(key,text)=>candidates.push({key,text});
+ const lowAssists=c==='apg'&&a.apg<11&&b.apg<11;
+ const lowRebounds=c==='rpg'&&a.rpg<10&&b.rpg<10;
+ const gettings=[a,b].find(p=>p.who==='trumanngettings');
+ if(gettings&&['apg','rpg'].includes(c)){
+   const stat=c==='apg'?'assists':'rebounds',comparison=delta===0?'the same number of':gettings===winner?'more':'fewer';
+   add('gettings-'+comparison+'-'+c,'Trumann is Gettings '+comparison+' '+stat+'.'+(lowAssists?' Swing the rock, fellas.':''));
+ }
+ if(lowAssists) add('swing-rock',hash((run.seed||'')+'|'+run.round+'|low-assists')%2?'Swing the rock, fellas.':'Ballhogs.');
+ if(lowRebounds) add('crash-glass',hash((run.seed||'')+'|'+run.round+'|low-rebounds')%2?'Somebody crash the glass!':'Box out, fellas.');
  if(pro(a)&&pro(b))add('pro-matchup','This matchup deserves a G League contract.');
  if(pro(winner))add(winner.who+'-win',winner.who==='hankmorgan'?'The G League scouts liked what they saw.':'Turns out the professional scouts knew ball.');
  if(pro(loser)&&!pro(winner))add('pro-upset','Even the pros aren’t safe in the CAC.');
@@ -114,9 +123,12 @@ function commentaryFor(a,b,run){
  if(c==='mpg'&&winner&&loser&&Math.abs(delta)>=80)add('water-break',loser.name+' might need to bring '+winner.name+' a water after all those minutes.');
  if(c==='mpg'&&winner?.mpg>=330)add('minutes','Did this guy ever come off the floor?');
  if(c==='apg'&&winner?.apg>=40)add('assists','Somebody’s making the whole team look good.');
- if(run.phase==='correct'&&Math.abs(delta)<=CAT[c].close)add('box-score','Someone’s been reading the CAC box scores.');
+ if(run.phase==='correct'&&Math.abs(delta)<=CAT[c].close){
+   const closeLines=[['sicko-guess','That’s a sicko-level guess.'],['group-chat','Send that one to the group chat.'],['coin-flip','That was a 50/50 ball.'],['scouting-report','Somebody’s got the scouting report.']];
+   const available=closeLines.filter(([key])=>!recent.has(key));if(available.length){const [key,line]=available[Math.floor(rng()*available.length)];add(key,line)}
+ }
  if(run.phase==='over'&&Math.abs(delta)<=2)add('close-loss','Brutal. That’s a rounding-error kind of loss.');
- return candidates.filter(x=>!recent.has(x.key)&&!['pro-matchup','hankmorgan-win','sampeek-win','pro-upset','cuevas','davis-vetter','dawkins-ft'].includes(x.key))[0]||null;
+ return candidates.find(x=>!recent.has(x.key))||null;
 }
 function answerRun(run,lookup,direction){
  if(run.phase!=='question'||!['higher','lower'].includes(direction))return false;
