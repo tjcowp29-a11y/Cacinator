@@ -610,3 +610,49 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
 @media(max-width:480px){.daily-option-wrap.has-pick .daily-option{padding-right:25px}.daily-pick-clear{width:25px;height:28px;right:2px;top:7px;font-size:19px}.daily-option small{overflow-wrap:anywhere}}
 
 .daily-pick-clear::after{content:'';position:absolute;inset:-3px;border-radius:10px}
+
+/* Career trophy case: embossed medallions, scoreboard stats and collectible progress. */
+.trophy-nav{display:flex;gap:5px;align-items:center;justify-content:center;min-height:34px;background:#e8c67c;color:#243526;border:1px solid #f1d79c;border-radius:8px;padding:5px 8px;font-weight:900;box-shadow:0 2px 0 #0b1e16}
+.trophy-nav:hover{text-decoration:none;filter:brightness(1.08)}.trophy-nav-symbol{font-size:16px;line-height:1}.trophy-nav strong{font:900 11px/1 var(--display);color:#26422f;background:#fff3d2;border-radius:5px;padding:3px 4px}
+.trophy-dialog{max-width:min(672px,calc(100vw - 20px));padding:14px;background:#f8eacb;border:2px solid #ac8645;border-top:5px solid #dfbb6c;border-radius:17px;box-shadow:0 20px 60px #1a2d23a0;overflow:auto}
+.trophy-dialog .trophy-close{position:absolute;top:25px;right:24px;color:#fff1d0;background:#ffffff16;border:1px solid #e4bd7160;border-radius:50%;width:34px;height:34px;font:500 23px/1 Arial;z-index:2}
+.trophy-header{background:radial-gradient(ellipse at 15% 0%,#315540,#17291e 80%);color:#fff4db;border:1px solid #a58547;border-radius:12px;padding:14px;box-shadow:0 3px 0 #614b2d59}
+.trophy-heading{display:flex;align-items:center;gap:11px;padding-right:35px}.trophy-header-cup{display:grid;place-items:center;width:56px;height:56px;flex-shrink:0;border:2px solid #ebc979;background:radial-gradient(ellipse,#5f4c22,#2c3c28);border-radius:16px;font-size:31px;box-shadow:inset 0 0 0 4px #e4c16b25,0 0 16px #f3c7602d}
+.trophy-heading h2{margin:0;color:#fff4db;font:900 clamp(26px,5.5vw,34px)/1 var(--display);letter-spacing:.02em}.trophy-heading p{margin:5px 0 0;color:#e2c68c;font-weight:700;font-size:13px}.trophy-heading p strong{font-size:17px;color:#ffe2a0}
+.trophy-header progress,.trophy-card progress{display:block;appearance:none;width:100%;border:0;border-radius:99px;overflow:hidden}
+.trophy-header progress{height:9px;margin:12px 0;background:#536351;accent-color:#f5cb78}
+.trophy-header progress::-webkit-progress-bar{background:#536351;border-radius:99px}.trophy-header progress::-webkit-progress-value{background:linear-gradient(90deg,#ad813f,#ffe5a1);border-radius:99px}.trophy-header progress::-moz-progress-bar{background:#f5cb78;border-radius:99px}
+.trophy-career-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.trophy-career-stats>div{min-width:0;border:1px solid #a9925c60;background:#fff5d10a;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 3px;text-align:center;gap:4px}.trophy-career-stats strong{font:900 27px/1 var(--display);color:#f7db9a;font-variant-numeric:tabular-nums}.trophy-career-stats span{color:#e9dfc5;font-size:11px;font-weight:700;line-height:1.1}
+.trophy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.trophy-card{--medal-base:#d5aa52;--medal-light:#fff0a0;--medal-dark:#775018;--ribbon:#9a5036;position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px;padding:14px 7px 10px;border:1px solid #d0bc91;border-radius:12px;text-align:center;background:linear-gradient(165deg,#fffaf0,#f5e6c4);box-shadow:0 2px 0 #b59b6d40}
+.trophy-card[data-tone=emerald]{--medal-base:#85b98e;--medal-light:#d6efbd;--medal-dark:#28533d;--ribbon:#246146}
+.trophy-card[data-tone=orange]{--medal-base:#f1a05e;--medal-light:#ffe0a3;--medal-dark:#974121;--ribbon:#b74435}
+.trophy-card[data-tone=purple]{--medal-base:#a97de9;--medal-light:#ead4ff;--medal-dark:#603385;--ribbon:#7331a3}
+.trophy-card[data-tone=blue]{--medal-base:#78b2db;--medal-light:#d0ebff;--medal-dark:#295888;--ribbon:#365ea2}
+.trophy-card[data-tone=copper]{--medal-base:#dfaa79;--medal-light:#ffe1af;--medal-dark:#805132;--ribbon:#bf693d}
+.trophy-card[data-tone=silver]{--medal-base:#c7cbd6;--medal-light:#f7f4ff;--medal-dark:#676879;--ribbon:#696d86}
+.trophy-card.unlocked{border-color:#b99452;background:linear-gradient(160deg,#fffef5,#f9ebbf);box-shadow:0 3px 0 #b38a4c65,inset 0 3px 0 #e0bd6d}
+.trophy-card.locked{background:#ecdfc4;border-style:dashed;box-shadow:none;color:#605746}
+.trophy-medal-wrap{position:relative;width:74px;height:84px;margin:0 auto 1px;display:grid;place-items:start center;isolation:isolate}
+.trophy-medal-wrap::before,.trophy-medal-wrap::after{content:'';position:absolute;top:43px;width:21px;height:36px;background:linear-gradient(90deg,var(--ribbon),var(--medal-dark));clip-path:polygon(0 0,100% 0,100% 100%,51% 80%,0 100%);z-index:-1;box-shadow:0 1px 4px #0004}
+.trophy-medal-wrap::before{left:15px;transform:rotate(18deg)}.trophy-medal-wrap::after{right:15px;transform:rotate(-18deg)}
+.trophy-medal{position:relative;width:66px;height:66px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--medal-dark);background:radial-gradient(circle at 34% 23%,var(--medal-light),var(--medal-base) 57%,var(--medal-dark));box-shadow:inset 0 0 0 3px var(--medal-light),inset 0 0 0 6px #ffffff48,0 3px 5px #38291450;font-size:28px;line-height:1}
+.trophy-medal::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1px dashed #ffffffa0;pointer-events:none}
+.trophy-medal>span{filter:drop-shadow(0 1px 1px #251a1260)}
+.trophy-card.locked .trophy-medal-wrap{filter:grayscale(1);opacity:.73}.trophy-card.locked .trophy-medal>span{filter:grayscale(1) brightness(.65);opacity:.8}
+.trophy-card h3{font:900 17px/1.05 var(--display);color:#213528;margin:0;overflow-wrap:anywhere}.trophy-card.locked h3{color:#544c3e}
+.trophy-card p{font-size:11px;line-height:1.24;color:#5e513c;margin:0 0 5px;min-height:27px;overflow-wrap:anywhere}
+.trophy-card-progress{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}.trophy-card-progress span{font-size:11px;font-weight:800;color:#665a43}.trophy-card.unlocked .trophy-card-progress span{color:#246044}
+.trophy-card progress{height:6px;background:#d7c8aa;accent-color:#2b6947}.trophy-card progress::-webkit-progress-bar{background:#d7c8aa;border-radius:99px}.trophy-card progress::-webkit-progress-value{background:linear-gradient(90deg,#64845b,#2b6947);border-radius:99px}.trophy-card progress::-moz-progress-bar{background:#2b6947;border-radius:99px}
+.trophy-sync-note{font-size:11px;color:#64543a;line-height:1.3;text-align:center;margin:0 0 12px}
+.trophy-unlock-popup[hidden]{display:none!important}.trophy-unlock-popup{position:fixed;z-index:95;top:max(10px,env(safe-area-inset-top));right:10px;width:min(390px,calc(100vw - 20px));display:flex;align-items:center;gap:9px;padding:10px;background:linear-gradient(120deg,#192e23,#344e36);border:1px solid #ebc77e;border-radius:13px;color:#fff7de;box-shadow:0 5px 32px #10231678,0 0 18px #e2bb6145;animation:trophy-celebrate .48s cubic-bezier(.19,1.25,.4,1) both}
+.trophy-unlock-medal{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border:2px solid #f2d795;background:radial-gradient(circle,#fce7b0,#b18439);box-shadow:inset 0 0 0 3px #8a642846;border-radius:50%;font-size:24px}
+.trophy-unlock-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.trophy-unlock-copy small{font:800 10px/1.1 system-ui,sans-serif;color:#f6cd75;letter-spacing:.06em}.trophy-unlock-copy strong{font:900 22px/1 var(--display);overflow-wrap:anywhere}.trophy-unlock-copy span{font-size:11px;color:#e9d9b0}
+.trophy-unlock-view{flex-shrink:0;background:#e5c780;color:#203829;border:0;border-radius:7px;min-height:34px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer}.trophy-unlock-dismiss{flex-shrink:0;width:26px;height:32px;border:0;color:#f8e5b5;background:transparent;font:700 23px/1 Arial;cursor:pointer}
+@keyframes trophy-celebrate{from{transform:translateY(-16px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){.trophy-nav-label{display:none}.trophy-nav{padding:5px 6px;gap:3px}.trophy-nav strong{padding:3px;font-size:10px}.nav nav{gap:9px}}
+@media(max-width:460px){.trophy-dialog{padding:11px}.trophy-dialog .trophy-close{top:21px;right:21px}.trophy-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.trophy-card{padding:11px 6px 8px}.trophy-card h3{font-size:16px}.trophy-career-stats strong{font-size:24px}.trophy-career-stats span{font-size:10px}.trophy-header{padding:12px}.trophy-nav{padding:4px 5px}.trophy-nav-symbol{font-size:14px}}
+@media(max-width:350px){.nav nav{gap:6px}.nav-button{font-size:11px}.brandmark{width:32px;height:32px}.brand strong{font-size:18px}.brand small{font-size:8px}.trophy-nav strong{font-size:9px;padding:2px}.trophy-nav-symbol{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.trophy-unlock-popup{animation:none}}
+
+@media(max-width:405px){.nav{gap:8px;padding-left:10px;padding-right:10px}.nav nav{gap:6px}}

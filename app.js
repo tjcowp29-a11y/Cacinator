@@ -255,6 +255,7 @@ function finishGame(){
 function saveResult(){
  if(saved.runs.some(r=>r.id===run.id))return;
  saved.runs.unshift({id:run.id,date:new Date().toISOString(),...run.result});saved.runs=saved.runs.slice(0,100);
+ window.cacTrophies?.recordCompletion(run);
  const r=run.result,game_mode=isDaily()?'daily':'regular',event={game_mode,wins:r.wins,losses:r.losses,team_ovr:r.rating,conference_champion:r.confChamp?1:0,national_champion:r.champion?1:0,ball_knowledge_picks:roster().filter(p=>knowsBall(p)).length};
  window.cacAnalytics?.track('draft_complete',event);
  if(r.champion)window.cacAnalytics?.track('national_championship',event);
@@ -364,6 +365,7 @@ function recordBallDiscovery(p){
  if(found.has(name))return false;
  found.set(name,p);
  saved.ballKnowledge=[...found.values()].map(player=>player.id);
+ window.cacTrophies?.recordDiscovery();
  return true;
 }
 function updateBallCollectionCount(){
