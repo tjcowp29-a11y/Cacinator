@@ -216,6 +216,31 @@ function lineupConnections(players){
  }
  return notes;
 }
+// Curated Easter eggs: independent of ratings, position, season simulation and scoring.
+const BALL_KNOWLEDGE=new Set([
+ 'paulippolito','davidomasombo','liamkennelly','tyleraronson','milesdrake','dominickducree','onyeraluobuchibuogwu','willphelan','simonmccormick','jadenhill','andrewszwez','bobbystewart','willbrady','trumanngettings','willscherer','billywhelan','jameslafrance','seanmacarchuk','mattdevine','ianplankey','khaichampion','omarsarr'
+]);
+const BALL_KNOWLEDGE_SEASONS=new Map([['paulippolito',2025],['milesdrake',2025],['onyeraluobuchibuogwu',2025]]);
+function knowsBall(p){
+ const name=norm(p.name);
+ return BALL_KNOWLEDGE.has(name)&&(!BALL_KNOWLEDGE_SEASONS.has(name)||p.year===BALL_KNOWLEDGE_SEASONS.get(name));
+}
+function ballKnowledgeBadge(p){
+ return knowsBall(p)?'<div class="ball-knowledge-badge"><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span><strong>YOU KNOW BALL.</strong><span class="ball-knowledge-sparkle" aria-hidden="true">✦</span></div>':'';
+}
+let ballKnowledgeObserver;
+function watchBallKnowledgeBadges(){
+ ballKnowledgeObserver?.disconnect();
+ const badges=$('recap').querySelectorAll('.ball-knowledge-badge');
+ if(!badges.length||typeof IntersectionObserver==='undefined'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ ballKnowledgeObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.classList.add('ball-knowledge-reveal');
+   ballKnowledgeObserver.unobserve(entry.target);
+  }
+ },{threshold:0.3});
+ badges.forEach(badge=>ballKnowledgeObserver.observe(badge));
+}
 function renderRecap(){
  const players=roster(), connections=lineupConnections(players);
  const connectionRecap=connections.length?'<aside class="recap-joke" style="grid-column:1/-1;margin-top:0"><span>Lineup connection'+(connections.length===1?'':'s')+'</span>'+connections.map(note=>'<p>'+esc(note)+'</p>').join('')+'</aside>':'';
@@ -223,8 +248,9 @@ function renderRecap(){
   const color=TEAMS[p.team].color, joke=postseasonJoke(p);
   const stats=[['PPG',statAvg(p,'pts')],['RPG',statAvg(p,'reb')],['APG',statAvg(p,'ast')],['TS%',statPct(p.ts)],['MPG',statNum(p.mpg)],['GP',Number.isFinite(p.gp)?String(p.gp):'—']];
   const note=Number.isFinite(p.gp)&&p.gp>0?(Number.isFinite(p.gs)?'Started '+p.gs+' of '+p.gp+' games.':'Appeared in '+p.gp+' games.'):'No official season statistics in the game dataset.';
-  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['kubacwalina','willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein','tatecowperthwait','davidbrennan'].includes(norm(p.name))?'Player notes':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii','davidmurray','alexstoddard','afamdiachufusi','jadenbobbett','dylanthoerner','stephbaxter','cooperwirkala','jarronflynn','prestonmaccoux','griffinkornaker','raycuevas','paulippolito','evanflaks'].includes(norm(p.name))?'Career update':norm(p.name)==='dancivello'?'Cacinator universe':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+'</article>';
+  return '<article class="recap-player" style="--team-color:'+color+'"><header class="recap-player-head"><div class="recap-jersey" aria-hidden="true">'+esc(jersey(p))+'</div><div class="recap-identity"><strong>'+esc(p.name)+'</strong><span>'+esc(SLOTS[i].name)+' · '+esc(p.team)+' · '+season(p.year)+(p.year===2026?' (partial)':'')+'</span></div><div class="recap-rating"><b>'+shownOVR(p)+'</b><small>OVR</small></div></header><dl class="recap-stats">'+stats.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl><p class="recap-note">'+esc(note)+(p.source?' <a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Season stats</a>':'')+'</p>'+(joke?'<div class="recap-joke"><span>'+(joke.startsWith('Per D3boards')?'Around the NESCAC':['kubacwalina','willking','devanwilliams','drewlazarre','danasmith','eliasespinosa','jarrelokorougo','grantrobinson','tristandavis','lukerogers','joshuabernstein','tatecowperthwait','davidbrennan'].includes(norm(p.name))?'Player notes':(norm(p.name)==='marcbeginii'&&p.year===2023||['tejasingh','kjneville'].includes(norm(p.name)))?'Season highlight':['nickyjohnson','noahtyson','alexsobel','bencallahangold','scottgyimesi','henryvetter','shaneregan','alexlee','hankmorgan','sampeek','kylebutler','marcbeginii','davidmurray','alexstoddard','afamdiachufusi','jadenbobbett','dylanthoerner','stephbaxter','cooperwirkala','jarronflynn','prestonmaccoux','griffinkornaker','raycuevas','paulippolito','evanflaks'].includes(norm(p.name))?'Career update':norm(p.name)==='dancivello'?'Cacinator universe':'Cacinator universe · fictional')+'</span><p>'+esc(joke)+'</p></div>':'')+ballKnowledgeBadge(p)+'</article>';
  }).join('');
+ watchBallKnowledgeBadges();
 }
 function isPerfect(r){return !!r&&r.wins===32&&r.losses===0&&r.champion}
 let confettiTimer;
@@ -318,7 +344,7 @@ function renderResults(){
  $('summary').innerHTML='<div><span>Team OVR</span><strong id="teamOVR">'+r.rating+'</strong></div><div data-tournament="conference" class="'+(r.confChamp?'tournament-champion':'')+'"><span>NESCAC tournament</span><strong class="postseason-result '+(r.confChamp?'won-title':'')+'">'+esc(conf)+'</strong></div><div data-tournament="national" class="'+(r.champion?'tournament-champion':'')+'"><span>National tournament</span><strong class="postseason-result '+(r.champion?'won-title':'')+'">'+esc(nationals)+'</strong></div>';
  renderGameProgress(r);
 }
-function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView()}
+function render(){renderRoster();$('draftPanel').hidden=!!run.result;$('challengeMast').hidden=!!run.result;if(run.result){renderResults();renderResultLineup();renderRecap()}else{ballKnowledgeObserver?.disconnect();$('recap').innerHTML='';$('resultLineup').innerHTML='';$('gameProgress').innerHTML='';renderDraft()}updateResultView()}
 function notify(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').classList.add('visible');toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2600)}
 function showHistory(){$('historyContent').innerHTML=saved.runs.length?saved.runs.map(r=>'<div class="history-game"><div><strong>'+r.wins+'–'+r.losses+'</strong><br><span>'+r.rating+' team OVR · '+new Date(r.date).toLocaleDateString()+'</span></div><span>'+(r.champion?'National champion':'Completed')+'</span></div>').join(''):'<p>No finished games yet.</p>';$('historyDialog').showModal()}
 $('skipTeam').addEventListener('click',()=>{if(run.result||run.teamSkips<=0||!alternatives('team').length)return;run.teamSkips--;newDraw('team');render()});

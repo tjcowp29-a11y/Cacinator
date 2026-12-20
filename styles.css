@@ -469,3 +469,15 @@ body:has(#draftPanel:not([hidden])) .lineup-header{background:transparent;color:
  #summary.result-summary>div.season-pending::after{left:7px;top:38px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.game-dot.just-revealed,#resultHero.conference-celebrate,#resultHero.conference-clinched,#summary .title-clinched{animation:none!important}}
+
+/* You Know Ball: one-time holographic galaxy reveal for curated deep cuts. */
+.ball-knowledge-badge{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,14px);min-height:46px;padding:10px 9px;margin-top:11px;border:2px solid #f2acff;border-radius:11px;background:radial-gradient(ellipse at 53% 13%,#f782d34d,transparent 47%),linear-gradient(115deg,#25115d 0%,#7525ad 30%,#cb2d9e 54%,#7b38bd 75%,#26135f 100%);color:#fff7ff;box-shadow:0 0 0 1px #9e55d3,inset 0 0 0 2px #f0c8ff42,0 3px 12px #b22bc539;text-align:center;line-height:1.15}
+.ball-knowledge-badge::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:radial-gradient(circle at 7% 19%,#fff5ff 0 1px,transparent 1.8px),radial-gradient(circle at 27% 81%,#fcd8ff 0 1px,transparent 2px),radial-gradient(circle at 81% 15%,#fff 0 .9px,transparent 1.8px),radial-gradient(circle at 93% 79%,#fce1ff 0 1px,transparent 2px),radial-gradient(circle at 10% 78%,#f1b7ff 0 .8px,transparent 1.7px),radial-gradient(circle at 64% 88%,#f0c2ff 0 .8px,transparent 1.7px),radial-gradient(circle at 36% 13%,#fff7fc 0 1px,transparent 2px),radial-gradient(circle at 88% 49%,#f1ccff 0 .7px,transparent 1.7px)}
+.ball-knowledge-badge::after{content:"";position:absolute;z-index:2;inset:-25% auto -25% -40%;width:26%;background:linear-gradient(90deg,transparent,#fff1ff65 40%,#fff9ffba 55%,transparent);transform:skewX(-23deg);pointer-events:none;opacity:0}
+.ball-knowledge-badge strong{position:relative;z-index:1;color:#fff7ff;font-size:clamp(14px,3.3vw,18px);font-weight:900;letter-spacing:.07em;text-shadow:0 1px 5px #3d0b74;white-space:nowrap}
+.ball-knowledge-sparkle{position:relative;z-index:1;font-size:19px;color:#ffdfff;text-shadow:0 0 9px #ffb7f6;line-height:1;flex-shrink:0}
+.ball-knowledge-reveal{animation:ball-knowledge-pop .8s cubic-bezier(.2,.75,.24,1) both}
+.ball-knowledge-reveal::after{animation:ball-knowledge-shine .72s .08s ease-out both}
+@keyframes ball-knowledge-pop{0%{opacity:0;transform:translateY(7px) scale(.91)}37%{opacity:1;transform:translateY(0) scale(1.035);box-shadow:0 0 0 1px #e5a0ff,0 0 21px #cb48f575}65%{transform:scale(.99)}100%{opacity:1;transform:scale(1)}}
+@keyframes ball-knowledge-shine{0%{left:-40%;opacity:0}12%{opacity:.9}85%{opacity:.8}100%{left:115%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.ball-knowledge-reveal,.ball-knowledge-reveal::after{animation:none!important}}
