@@ -12,20 +12,21 @@
   {id:'cac-regular',name:'CAC Regular',icon:'📅',tone:'emerald',measure:'dailies',goal:7,description:'Complete 7 daily challenges.'},
   {id:'king-of-cac',name:'King of the CAC',icon:'🥇',tone:'gold',measure:'dailyWins',goal:1,description:'Finish alone in first on a finalized daily leaderboard.'},
   {id:'dedicated',name:'Dedicated',icon:'🏀',tone:'copper',measure:'drafts',goal:100,description:'Complete 100 drafts.'},
-  {id:'mixer-all-star',name:'Mixer All-Star',icon:'🪩',tone:'silver',measure:'zeroWins',goal:1,description:'Finish a season with zero wins.'}
+  {id:'mixer-all-star',name:'Mixer All-Star',icon:'🪩',tone:'silver',measure:'zeroWins',goal:1,description:'Finish a season with zero wins.'},
+  {id:'kevin-reeves',name:'Kevin Reeves Award',icon:'🐻‍❄️',tone:'silver',measure:'reeves',goal:5,description:'Complete 5 drafts featuring Kevin Reeves.'}
  ];
  const dialog=$('trophyDialog'),grid=$('trophyGrid'),popup=$('trophyUnlockPopup');
  const previous=saved.trophyProgress;
  const integer=x=>Number.isSafeInteger(x)&&x>=0?x:0;
  const strings=x=>Array.isArray(x)?[...new Set(x.filter(v=>typeof v==='string'&&v.length<=150))]:[];
- const fresh=()=>({version:1,drafts:0,championships:0,perfect:0,zeroWins:0,dailyDates:[],dailyWinDates:[],checkedDailyDates:[],seenIds:[],unlocked:{}});
+ const fresh=()=>({version:1,drafts:0,championships:0,perfect:0,zeroWins:0,dailyDates:[],dailyWinDates:[],checkedDailyDates:[],seenIds:[],reevesDraftIds:[],unlocked:{}});
  const state=previous&&previous.version===1?{
   version:1,drafts:integer(previous.drafts),championships:integer(previous.championships),perfect:integer(previous.perfect),zeroWins:integer(previous.zeroWins),
-  dailyDates:strings(previous.dailyDates),dailyWinDates:strings(previous.dailyWinDates),checkedDailyDates:strings(previous.checkedDailyDates),seenIds:strings(previous.seenIds),
+  dailyDates:strings(previous.dailyDates),dailyWinDates:strings(previous.dailyWinDates),checkedDailyDates:strings(previous.checkedDailyDates),seenIds:strings(previous.seenIds),reevesDraftIds:strings(previous.reevesDraftIds),
   unlocked:Object.fromEntries(AWARDS.filter(a=>typeof previous.unlocked?.[a.id]==='string').map(a=>[a.id,previous.unlocked[a.id]]))
  }:fresh();
  saved.trophyProgress=state;
- const seen=new Set(state.seenIds);
+ const seen=new Set(state.seenIds),reevesSeen=new Set(state.reevesDraftIds);
  let queued=[],revealTimer,hideTimer,checking=false;
  function countCompleted(record){
   const result=record?.result||record;
@@ -40,7 +41,18 @@
   if(typeof date==='string'&&!state.dailyDates.includes(date))state.dailyDates.push(date);
   return true;
  }
- function metrics(){return {drafts:state.drafts,championships:state.championships,perfect:state.perfect,zeroWins:state.zeroWins,ball:ballCollection().size,dailies:state.dailyDates.length,dailyWins:state.dailyWinDates.length}}
+ // Track lineup-specific awards independently so retained historical drafts can be backfilled.
+ function countReeves(record){
+  const result=record?.result||record;
+  if(!result||!Number.isInteger(result.wins)||result.wins<0||!Number.isInteger(result.losses)||result.losses<0)return false;
+  const slots=record.slots;
+  if(!Array.isArray(slots)||slots.length!==6||!slots.every(id=>typeof id==='string'&&id.length>0)||!slots.some(id=>id.split(':').pop().trim().toLowerCase()==='kevin reeves'))return false;
+  const date=result.dailyDate||record.dailyDate,id=date?'daily-'+date:record.id;
+  if(typeof id!=='string'||!id||reevesSeen.has(id))return false;
+  reevesSeen.add(id);state.reevesDraftIds.push(id);return true;
+ }
+ function importCompleted(record){const completed=countCompleted(record),reeves=countReeves(record);return completed||reeves}
+ function metrics(){return {drafts:state.drafts,championships:state.championships,perfect:state.perfect,zeroWins:state.zeroWins,ball:ballCollection().size,dailies:state.dailyDates.length,dailyWins:state.dailyWinDates.length,reeves:state.reevesDraftIds.length}}
  function earnedCount(){return AWARDS.filter(a=>Boolean(state.unlocked[a.id])).length}
  function renderCase(){
   const m=metrics(),count=earnedCount();
@@ -79,7 +91,7 @@
   updateNav();if(dialog.open)renderCase();
   if(announce)queueAwards(newly,delay);
  }
- function recordCompletion(record){sync({announce:true,changed:countCompleted(record),delay:1050})}
+ function recordCompletion(record){sync({announce:true,changed:importCompleted(record),delay:1050})}
  function recordDiscovery(){sync({announce:true,delay:450})}
  function readReceipts(){try{const r=JSON.parse(localStorage.getItem('cacinator-rank-receipts-v1')||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{}}catch{return {}}}
  async function checkDailyWinner(){
@@ -116,10 +128,10 @@
  $('trophyUnlockDismiss').addEventListener('click',hidePopup);
  window.cacTrophies={recordCompletion,recordDiscovery};
  // Migrate the retained run history and every saved daily. Future drafts accumulate beyond the 100-run history cap.
- let changed=!previous||previous.version!==1;
- for(const r of Array.isArray(saved.runs)?saved.runs:[])changed=countCompleted(r)||changed;
- for(const r of Object.values(saved.dailyRuns||{}))if(r?.result)changed=countCompleted(r)||changed;
- if(saved.run?.result)changed=countCompleted(saved.run)||changed;
+ let changed=!previous||previous.version!==1||!Array.isArray(previous.reevesDraftIds);
+ for(const r of Array.isArray(saved.runs)?saved.runs:[])changed=importCompleted(r)||changed;
+ for(const r of Object.values(saved.dailyRuns||{}))if(r?.result)changed=importCompleted(r)||changed;
+ if(saved.run?.result)changed=importCompleted(saved.run)||changed;
  sync({changed});
  checkDailyWinner();
  window.addEventListener('focus',checkDailyWinner);

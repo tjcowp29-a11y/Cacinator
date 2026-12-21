@@ -183,8 +183,15 @@
     window.cacGuessStats?.update({date:puzzle.date,done,guesses:[...record.guesses]});
   }
   function renderTrophies(stats){
-    const items=[['🏀','Ball Knower','Solve your first daily puzzle.',stats.wins>0],['👀','No Look','Solve without revealing the silhouette.',stats.noLook],['🔥','On Fire','Solve three days in a row.',stats.best>=3],['🧠','Certified Sicko','Solve your first Sicko Sunday.',stats.sundays>0],['🏆','Bench Mob Historian','Solve five Sicko Sundays.',stats.sundays>=5],['👑','Generational Sicko','Solve a Sicko Sunday in one guess.',stats.firstSunday]];
-    $('guessTrophyList').replaceChildren(...items.map(([icon,name,desc,unlocked])=>{const x=el('div','guess-trophy'+(unlocked?' unlocked':''));x.append(el('div','',unlocked?icon:'🔒'));const t=el('div');t.append(el('strong','',name),el('small','',desc));x.append(t);return x}));
+    const items=[
+      ['🏀','Ball Knower','gold','Solve your first daily puzzle.',stats.wins,1],
+      ['👀','No Look','silver','Solve without revealing the silhouette.',Number(stats.noLook),1],
+      ['🔥','On Fire','orange','Solve three days in a row.',stats.best,3],
+      ['🧠','Certified Sicko','purple','Solve your first Sicko Sunday.',stats.sundays,1],
+      ['🏆','Bench Mob Historian','emerald','Solve five Sicko Sundays.',stats.sundays,5],
+      ['👑','Generational Sicko','gold','Solve a Sicko Sunday in one guess.',Number(stats.firstSunday),1]
+    ];
+    window.cacTrophyCase.render('guess',items,[stats.wins,stats.streak,stats.best]);
   }
   function select(p){selected=p.id;$('guessSearch').value=p.name;$('guessOptions').hidden=true;$('guessSearchStatus').textContent=p.team+' · '+CLASSES[p.grade];$('guessSubmit').disabled=false}
   function match(){

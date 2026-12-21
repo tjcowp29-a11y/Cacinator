@@ -294,12 +294,14 @@ function onNew(){
 function switchMode(mode){if(state.mode===mode){checkDate();return}state.mode=mode;persist();init()}
 function renderTrophies(){
  const best=state.best.all||0,items=[
- ['🔥','Heat Check','Get 10 comparisons correct in a row.',10],
- ['📚','Box Score Scholar','Get 25 comparisons correct in a row.',25],
- ['🧠','CAC Historian','Get 50 comparisons correct in a row.',50],
- ['👑','Basketball Reference Merchant','Get 100 comparisons correct in a row.',100]
+  ['🔥','Heat Check','orange','Get 10 comparisons correct in a row.',best,10],
+  ['📚','Box Score Scholar','blue','Get 25 comparisons correct in a row.',best,25],
+  ['🧠','CAC Historian','purple','Get 50 comparisons correct in a row.',best,50],
+  ['👑','Basketball Reference Merchant','gold','Get 100 comparisons correct in a row.',best,100]
  ];
- $('higherTrophyList').replaceChildren(...items.map(([icon,name,desc,limit])=>{const won=best>=limit,d=el('div','guess-trophy'+(won?' unlocked':'')),info=el('div');info.append(el('strong','',name),el('small','',desc+' · '+Math.min(best,limit)+'/'+limit));d.append(el('div','',won?icon:'🔒'),info);return d}));
+ const dailyBest=Object.values(state.daily).reduce((high,r)=>Math.max(high,Number(r?.streak)||0),0);
+ const categories=CATEGORIES.filter(c=>(state.best[c.key]||0)>0).length;
+ window.cacTrophyCase.render('higher',items,[best,dailyBest,categories]);
 }
 function message(){return shareText(run,new URL('higher.html',location.href).href)}
 for(const prefix of ['Known','Mystery']){

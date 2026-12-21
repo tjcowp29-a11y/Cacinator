@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="styles.css?v=trophies-20261219"><link rel="stylesheet" href="guess.css?v=3"><link rel="stylesheet" href="higher.css?v=2">
 </head>
 <body class="higher-body">
-<header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark" aria-hidden="true"><img src="favicon-48.png" alt=""></span><div><strong>CACINATOR<span>.</span></strong><small>NESCAC BASKETBALL</small></div></a><nav><button type="button" id="higherHelp" class="nav-button">How to play</button><button type="button" id="higherTrophies" class="nav-button">🏆 Trophies</button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
+<header class="top"><div class="nav"><a href="./" class="brand"><span class="brandmark" aria-hidden="true"><img src="favicon-48.png" alt=""></span><div><strong>CACINATOR<span>.</span></strong><small>NESCAC BASKETBALL</small></div></a><nav><button type="button" id="higherHelp" class="nav-button">How to play</button><button type="button" id="higherTrophies" class="nav-button trophy-nav" aria-label="Trophy case"><span class="trophy-nav-symbol" aria-hidden="true">🏆</span><span class="trophy-nav-label">Trophies</span><strong id="higherTrophyNavCount">0/4</strong></button></nav></div><div class="conference-stripe" aria-hidden="true"><i style="--school:#5c368b"></i><i style="--school:#842641"></i><i style="--school:#d6d7d8"></i><i style="--school:#24598d"></i><i style="--school:#809eac"></i><i style="--school:#21548b"></i><i style="--school:#23476e"></i><i style="--school:#dbb760"></i><i style="--school:#60abd7"></i><i style="--school:#a83443"></i><i style="--school:#583787"></i></div></header>
 <main class="shell higher-shell">
 <nav class="game-mode-control has-guess has-higher" aria-label="Game mode"><a href="./?mode=regular">Regular</a><a href="./?mode=daily">Daily challenge</a><a href="guess.html">Guess the CAC Player</a><a href="higher.html" aria-current="page">Higher or Lower</a></nav>
 <section class="higher-hero">
@@ -69,6 +69,16 @@
 <footer class="higher-footer"><p id="higherDataNote"></p><p>Season averages are rounded to one decimal. Either direction is correct on a tie.</p></footer>
 </main>
 <dialog id="higherHelpDialog" class="guess-dialog"><button type="button" class="close" data-higher-close="higherHelpDialog" aria-label="Close">×</button><h2>How to play</h2><p>Compare the challenger with the known player's season average in the category shown. Choose higher or lower to reveal the challenger’s value.</p><ul><li>PPG, RPG, APG and MPG. One category per streak.</li><li>Each card shows the actual NESCAC season, school and position, with a verified roster photo where available.</li><li>Choose either button on the challenger card. After a correct guess, the challenger becomes the known player. Auto-next is on by default; turn it off to read reveals at your own pace. You can also use the up/down arrow keys.</li><li>Correct answers continue your streak; one wrong answer ends it. Ties count as correct either way.</li><li>Unlimited mode is replayable. Daily mode has the same sequence for everyone, and resets at midnight Eastern.</li></ul><button type="button" class="primary wide" data-higher-close="higherHelpDialog">Play</button></dialog>
-<dialog id="higherTrophyDialog" class="guess-dialog"><button type="button" class="close" data-higher-close="higherTrophyDialog" aria-label="Close">×</button><h2>Higher or Lower trophies</h2><p>Achievements and records are saved on this browser.</p><div id="higherTrophyList" class="guess-trophy-list"></div><button type="button" class="primary wide" data-higher-close="higherTrophyDialog">Back to game</button></dialog>
-<script src="higher-data.js?v=20261220"></script><script src="higher-portraits.js?v=1"></script><script src="higher.js?v=5"></script>
+<dialog id="higherTrophyDialog" class="trophy-dialog" aria-labelledby="higherTrophyTitle">
+ <button type="button" class="close trophy-close" data-higher-close="higherTrophyDialog" aria-label="Close">×</button>
+ <div class="trophy-header">
+  <div class="trophy-heading"><span class="trophy-header-cup" aria-hidden="true">🏆</span><div><h2 id="higherTrophyTitle">Trophy case</h2><p><strong id="higherTrophyCount">0/4</strong> unlocked</p></div></div>
+  <progress id="higherTrophyProgress" value="0" max="4" aria-label="Trophy case progress"></progress>
+  <div class="trophy-career-stats"><div><strong id="higherTrophyStat1">0</strong><span>Best streak</span></div><div><strong id="higherTrophyStat2">0</strong><span>Daily best</span></div><div><strong id="higherTrophyStat3">0</strong><span>Categories played</span></div></div>
+ </div>
+ <div id="higherTrophyList" class="trophy-grid" aria-label="Achievements"></div>
+ <p class="trophy-sync-note">Achievements are saved on this browser.</p>
+ <button type="button" class="primary wide" data-higher-close="higherTrophyDialog">Back to game</button>
+</dialog>
+<script src="higher-data.js?v=20261220"></script><script src="higher-portraits.js?v=1"></script><script src="trophy-case.js?v=1"></script><script src="higher.js?v=6"></script>
 </body></html>
