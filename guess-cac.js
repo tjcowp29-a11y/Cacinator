@@ -177,6 +177,7 @@
     $('guessStreak').textContent=stats.streak;$('guessBest').textContent=stats.best;$('guessWins').textContent=stats.wins;
     $('guessDataNote').textContent=puzzle.pool.length+' eligible players · Stats through '+puzzle.snapshot.statDate+' · 2026–27';
     renderTrophies(stats);
+    window.cacGuessStats?.update({date:puzzle.date,done,guesses:[...record.guesses]});
   }
   function renderTrophies(stats){
     const items=[['🏀','Ball Knower','Solve your first daily puzzle.',stats.wins>0],['👀','No Look','Solve without revealing the silhouette.',stats.noLook],['🔥','On Fire','Solve three days in a row.',stats.best>=3],['🧠','Certified Sicko','Solve your first Sicko Sunday.',stats.sundays>0],['🏆','Bench Mob Historian','Solve five Sicko Sundays.',stats.sundays>=5],['👑','Generational Sicko','Solve a Sicko Sunday in one guess.',stats.firstSunday]];
