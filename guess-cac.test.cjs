@@ -36,3 +36,17 @@ for(let n=1;n<=8;n++){
 }
 assert.equal(core.resultReaction({guesses:p.pool.filter(x=>x.id!==p.answer.id).slice(0,8).map(x=>x.id)},p),'');
 console.log('PASS: You know ball reaction for solves in five guesses or fewer, with or without silhouette.');
+
+// The school column gives geographic feedback, but never reveals a school name.
+const schoolGroups=[['Wesleyan','Trinity','Conn. College'],['Amherst','Williams','Tufts'],['Bates','Bowdoin','Colby'],['Hamilton'],['Middlebury']];
+const schoolField=core.FIELDS.find(f=>f.key==='team');
+for(const [i,group] of schoolGroups.entries())for(const team of group)for(const [j,other] of schoolGroups.entries())for(const answer of other){
+ const expected=team===answer?'exact':i===j?'close-match':'none';
+ assert.deepEqual(core.clue({team},{team:answer},schoolField),{status:expected,direction:''});
+}
+assert.equal(core.clue({team:'Unknown A'},{team:'Unknown B'},schoolField).status,'none');
+const playerA={id:'a',team:'Wesleyan',grade:3,position:'G',height:74,mpg:20,ppg:8,rpg:3,apg:2};
+const playerB={...playerA,id:'b',team:'Conn. College'};
+const schoolShare=core.resultText({guesses:['a','b'],silhouetteUsed:false},{answer:playerB,pool:[playerA,playerB],number:3},'https://example.com/guess.html');
+assert(schoolShare.includes('🟨'+'🟩'.repeat(7)));
+console.log('PASS: all 121 school pairs, unknown schools, same-state yellow shared tiles, no arrows.');

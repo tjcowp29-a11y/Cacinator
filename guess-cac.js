@@ -9,6 +9,7 @@
     {key:'rpg',label:'RPG',close:1,dir:true},{key:'apg',label:'APG',close:1,dir:true}
   ];
   const ABBR={'Amherst':'AMH','Bates':'BAT','Bowdoin':'BOW','Colby':'COL','Conn. College':'CONN','Hamilton':'HAM','Middlebury':'MID','Trinity':'TRIN','Tufts':'TUFTS','Wesleyan':'WES','Williams':'WILL'};
+  const SCHOOL_STATES=Object.freeze({'Amherst':'MA','Bates':'ME','Bowdoin':'ME','Colby':'ME','Conn. College':'CT','Hamilton':'NY','Middlebury':'VT','Trinity':'CT','Tufts':'MA','Wesleyan':'CT','Williams':'MA'});
   const CLASSES=['','FR','SO','JR','SR','GR'];
   const ord=d=>Math.floor(Date.parse(d+'T00:00:00Z')/DAY);
   const fromOrd=n=>new Date(n*DAY).toISOString().slice(0,10);
@@ -48,6 +49,7 @@
     if(a==null||b==null)return {status:'none',direction:''};
     if(a===b)return {status:'exact',direction:''};
     let close=false;
+    if(f.key==='team')close=Boolean(SCHOOL_STATES[a]&&SCHOOL_STATES[a]===SCHOOL_STATES[b]);
     if(f.key==='position')close=String(a).split('/').some(x=>String(b).split('/').includes(x));
     if(f.dir)close=Math.abs(a-b)<=f.close+1e-8;
     return {status:close?'close-match':'none',direction:f.dir?(b>a?'↑':'↓'):''};
@@ -166,7 +168,7 @@
       const p=byId.get(id),r=el('article','guess-row'),name=el('div','guess-row-name');
       name.append(el('strong','',p.name),el('span','','#'+(i+1)));r.append(name);
       const cells=el('div','guess-cells');
-      FIELDS.forEach(f=>{const c=clue(p,puzzle.answer,f),cell=el('div','guess-cell '+c.status);const value=cellValue(p,f.key);cell.append(el('small','',f.label),el('strong','',value+(c.direction?' '+c.direction:'')));cell.title=f.label+': '+value+' · '+(c.status==='exact'?'Exact match':c.status==='close-match'?'Close':'Different')+(c.direction==='↑'?'; answer is higher':c.direction==='↓'?'; answer is lower':'');cell.setAttribute('aria-label',cell.title);cells.append(cell)});
+      FIELDS.forEach(f=>{const c=clue(p,puzzle.answer,f),cell=el('div','guess-cell '+c.status);const value=cellValue(p,f.key);cell.append(el('small','',f.label),el('strong','',value+(c.direction?' '+c.direction:'')));cell.title=f.label+': '+value+' · '+(c.status==='exact'?'Exact match':c.status==='close-match'?(f.key==='team'?'Same state, different school':'Close'):(f.key==='team'?'Different state':'Different'))+(c.direction==='↑'?'; answer is higher':c.direction==='↓'?'; answer is lower':'');cell.setAttribute('aria-label',cell.title);cells.append(cell)});
       r.append(cells);return r;
     }));
     $('guessResult').hidden=!done;

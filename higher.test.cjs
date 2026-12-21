@@ -121,3 +121,18 @@ for(const [c,margin] of Object.entries({ppg:40,rpg:20,apg:12,mpg:55})){
  const boundary=compare(boundaryA,boundaryB,c);core.answerRun(boundary,lookup,'lower');assert.notEqual(boundary.history.at(-1).comment?.key,'dbs-miss');
 }
 console.log('PASS: category-scaled DBS on incorrect guesses (4 PPG, 2 RPG, 1.2 APG, 5.5 MPG).');
+
+// The revised trophy ladder is driven by saved bests; previously earned trophies stay earned.
+const awards=core.trophyItems({all:40,ppg:10,rpg:11,apg:9,mpg:10});
+assert.deepEqual(awards.map(a=>a[1]),['You Know Ball','Heat Check','Box Score Scholar','CAC Historian','CAC Sicko','KYP']);
+assert.deepEqual(awards.map(a=>a[5]),[5,10,15,25,40,4]);
+assert.equal(awards.filter(a=>a[4]>=a[5]).length,5);
+assert.equal(awards.at(-1)[4],3);
+assert.equal(core.trophyItems({all:40,ppg:10,rpg:10,apg:10,mpg:10}).filter(a=>a[4]>=a[5]).length,6);
+assert.equal(core.trophyItems({}).filter(a=>a[4]>=a[5]).length,0);
+for(const a of awards.slice(0,-1))assert(core.milestoneFor(a[5]));
+assert.equal(core.milestoneFor(5),'You know ball.');
+assert.equal(core.milestoneFor(40),'Certified CAC sicko.');
+assert.equal(core.milestoneFor(60),'');
+assert.equal(core.milestoneFor(100),'');
+console.log('PASS: revised streak trophy thresholds, CAC Sicko at 40, KYP across all four stats, saved bests, matching milestone reactions.');

@@ -7,6 +7,20 @@ const CATEGORIES=[
  {key:'apg',label:'APG',name:'assists per game',short:'assists',close:9},
  {key:'mpg',label:'MPG',name:'minutes per game',short:'minutes',close:40}
 ];
+const STREAK_AWARDS=[
+ ['🏀','You Know Ball','copper',5,'You know ball.'],
+ ['🔥','Heat Check','orange',10,'Heat check.'],
+ ['📚','Box Score Scholar','blue',15,'Box score scholar.'],
+ ['🧠','CAC Historian','purple',25,'CAC historian.'],
+ ['👑','CAC Sicko','gold',40,'Certified CAC sicko.']
+];
+function trophyItems(best={}){
+ const streak=Number(best.all)||0;
+ const categories=CATEGORIES.filter(c=>(Number(best[c.key])||0)>=10).length;
+ return [...STREAK_AWARDS.map(([icon,name,tone,goal])=>[icon,name,tone,'Get '+goal+' comparisons correct in a row.',streak,goal]),
+  ['🎯','KYP','silver','Get a streak of 10 in each stat category.',categories,CATEGORIES.length]];
+}
+function milestoneFor(streak){return STREAK_AWARDS.find(a=>a[3]===streak)?.[4]||''}
 const COLORS={'Amherst':'#633399','Bates':'#881c36','Bowdoin':'#292b2e','Colby':'#155187','Conn. College':'#044e72','Hamilton':'#164d91','Middlebury':'#123e68','Trinity':'#154b6b','Tufts':'#2d6886','Wesleyan':'#9c253c','Williams':'#542785'};
 const START='2026-12-20',KEY='cac-higher-v1';
 const CAT=Object.fromEntries(CATEGORIES.map(c=>[c.key,c]));
@@ -167,7 +181,7 @@ function shareText(run,url){
  return 'CAC HIGHER OR LOWER'+(run.mode==='daily'?' · DAILY '+run.seed.replace('daily-',''):'')+'\n'+category.label+' · '+run.streak+' correct in a row 🏀\n'+run.history.slice(-24).map(h=>h.correct?'🟩':'🟥').join('')+'\n'+url;
 }
 function validRun(run,lookup){return Boolean(run&&CAT[run.category]&&lookup.has(run.anchor)&&lookup.has(run.challenger)&&Array.isArray(run.used)&&Array.isArray(run.history)&&['question','correct','over'].includes(run.phase))}
-if(typeof module!=='undefined'&&module.exports){module.exports={CATEGORIES,START,easternDate,formatValue,season,hash,random,identity,poolFromRows,snapshotFor,bucketFor,pairOutlier,selectChallenger,makeRun,answerRun,advanceRun,shareText,validRun,commentaryFor,isDbsMatchup,isKypMatchup};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={CATEGORIES,START,easternDate,formatValue,season,hash,random,identity,poolFromRows,snapshotFor,bucketFor,pairOutlier,selectChallenger,makeRun,answerRun,advanceRun,shareText,validRun,commentaryFor,isDbsMatchup,isKypMatchup,trophyItems,milestoneFor};return}
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const pools=new Map();
@@ -251,7 +265,7 @@ function render(animate=false){
    $('higherComparison').textContent=delta===0?a.name+' and '+b.name+' both averaged '+formatValue(av)+' '+category.label+'.':b.name+' averaged '+formatValue(bv)+' '+category.label+' — '+formatValue(Math.abs(delta))+' '+(delta>0?'more':'fewer')+' than '+a.name+'.';
    const line=run.history.at(-1)?.comment;
    $('higherCommentary').hidden=!line;$('higherCommentary').textContent=line?.text||'';
-   const milestone=correct&&[5,10,25,50,100].includes(run.streak)?({5:'Heat check.',10:'Double digits. CAC film room behavior.',25:'Box score scholar.',50:'CAC historian.',100:'Basketball Reference merchant.'}[run.streak]):'';
+   const milestone=correct?milestoneFor(run.streak):'';
    $('higherMilestone').hidden=!milestone;$('higherMilestone').textContent=milestone;
    const unusual=[a,b].filter(p=>p.outliers[category.key]>0).sort((x,y)=>y.outliers[category.key]-x.outliers[category.key])[0];
    $('higherOutlier').hidden=!unusual||run.matchType!=='outlier';
@@ -293,12 +307,7 @@ function onNew(){
 }
 function switchMode(mode){if(state.mode===mode){checkDate();return}state.mode=mode;persist();init()}
 function renderTrophies(){
- const best=state.best.all||0,items=[
-  ['🔥','Heat Check','orange','Get 10 comparisons correct in a row.',best,10],
-  ['📚','Box Score Scholar','blue','Get 25 comparisons correct in a row.',best,25],
-  ['🧠','CAC Historian','purple','Get 50 comparisons correct in a row.',best,50],
-  ['👑','Basketball Reference Merchant','gold','Get 100 comparisons correct in a row.',best,100]
- ];
+ const best=state.best.all||0,items=trophyItems(state.best);
  const dailyBest=Object.values(state.daily).reduce((high,r)=>Math.max(high,Number(r?.streak)||0),0);
  const categories=CATEGORIES.filter(c=>(state.best[c.key]||0)>0).length;
  window.cacTrophyCase.render('higher',items,[best,dailyBest,categories]);
