@@ -29,3 +29,10 @@ assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-20').sundays,1);
 assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-21').streak,1);
 assert.equal(core.recordsStats({'2026-12-20':model},'2026-12-22').streak,0);
 console.log('PASS: eligibility, roster data, silhouette assets, daily selection, Eastern reset, Sunday selection, clues, sharing, streaks.');
+
+for(let n=1;n<=8;n++){
+ const wrong=p.pool.filter(x=>x.id!==p.answer.id).slice(0,n-1).map(x=>x.id),r={guesses:[...wrong,p.answer.id],silhouetteUsed:n%2===0,won:true};
+ assert.equal(core.resultReaction(r,p),n<=5?'You know ball.':'');
+}
+assert.equal(core.resultReaction({guesses:p.pool.filter(x=>x.id!==p.answer.id).slice(0,8).map(x=>x.id)},p),'');
+console.log('PASS: You know ball reaction for solves in five guesses or fewer, with or without silhouette.');

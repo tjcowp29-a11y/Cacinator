@@ -63,6 +63,7 @@
   function normalize(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim()}
   function won(record,puzzle){return record.guesses.includes(puzzle.answer.id)}
   function finished(record,puzzle){return won(record,puzzle)||record.guesses.length>=LIMIT}
+  function resultReaction(record,puzzle){return won(record,puzzle)&&record.guesses.length<=5?'You know ball.':''}
   function resultText(record,puzzle,url){
     const byId=new Map(puzzle.pool.map(p=>[p.id,p]));
     const lines=record.guesses.map(id=>FIELDS.map(f=>({exact:'🟩','close-match':'🟨',none:'⬛'})[clue(byId.get(id),puzzle.answer,f).status]).join(''));
@@ -78,7 +79,7 @@
     const Sundays=solved.filter(([d])=>isSunday(d));
     return {wins:solved.length,streak,best,sundays:Sundays.length,noLook:solved.some(([,r])=>!r.silhouetteUsed),firstSunday:Sundays.some(([,r])=>r.guesses.length===1)};
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={START,LIMIT,FIELDS,easternDate,ord,fromOrd,isSunday,choose,clue,cellValue,eligible,resultText,recordsStats,won,finished};return}
+  if(typeof module!=='undefined'&&module.exports){module.exports={START,LIMIT,FIELDS,easternDate,ord,fromOrd,isSunday,choose,clue,cellValue,eligible,resultText,recordsStats,won,finished,resultReaction};return}
   if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
@@ -169,6 +170,8 @@
       r.append(cells);return r;
     }));
     $('guessResult').hidden=!done;
+    const reaction=done?resultReaction(record,puzzle):'';
+    $('guessResultReaction').textContent=reaction;$('guessResultReaction').hidden=!reaction;
     if(done){
       const a=puzzle.answer;$('guessResultKicker').textContent=solved?'SOLVED IN '+record.guesses.length+'/8':'OUT OF GUESSES';$('guessAnswer').textContent=a.name;$('guessAnswerSchool').textContent=a.team+' · '+CLASSES[a.grade]+' · '+a.position+' · '+cellValue(a,'height');$('guessResultStats').textContent=[['MPG','mpg'],['PPG','ppg'],['RPG','rpg'],['APG','apg']].map(([label,k])=>cellValue(a,k)+' '+label).join(' · ');$('guessSource').href=a.bio;
     }

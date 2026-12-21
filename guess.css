@@ -139,3 +139,5 @@
 .guess-community-note{font:600 11px/1.45 var(--text);color:#6a665b;margin:8px 0 0}
 @media(max-width:480px){.guess-community{padding:12px}.guess-community-heading{gap:9px}.guess-community-percentile{font-size:15px;padding:10px}.guess-community-metrics strong{font-size:24px}.guess-distribution{gap:5px}}
 @media(prefers-reduced-motion:no-preference){.guess-dist-bar{transition:width .24s ease-out}}
+
+.guess-hero .guess-result .guess-reaction{color:#f5d998;font-weight:900;font-size:16px;margin:7px 0}
