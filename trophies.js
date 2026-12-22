@@ -8,7 +8,7 @@
   {id:'unstoppable',name:'Unstoppable',icon:'🔥',tone:'orange',measure:'perfect',goal:5,description:'Go 32–0 five times.'},
   {id:'ball-knower',name:'Ball Knower',icon:'🧠',tone:'purple',measure:'ball',goal:6,description:'Discover 6 elite ball knowledge players.'},
   {id:'deep-cuts',name:'Deep Cuts',icon:'💎',tone:'purple',measure:'ball',goal:12,description:'Discover 12 elite ball knowledge players.'},
-  {id:'encyclopedia',name:'Encyclopedia',icon:'🌌',tone:'blue',measure:'ball',goal:24,description:'Discover all 24 elite ball knowledge players.'},
+  {id:'encyclopedia',name:'Encyclopedia',icon:'🌌',tone:'blue',measure:'ball',goal:BALL_KNOWLEDGE.size,description:'Discover all '+BALL_KNOWLEDGE.size+' elite ball knowledge players.'},
   {id:'cac-regular',name:'CAC Regular',icon:'📅',tone:'emerald',measure:'dailies',goal:7,description:'Complete 7 daily challenges.'},
   {id:'king-of-cac',name:'King of the CAC',icon:'🥇',tone:'gold',measure:'dailyWins',goal:1,description:'Finish alone in first on a finalized daily leaderboard.'},
   {id:'dedicated',name:'Dedicated',icon:'🏀',tone:'copper',measure:'drafts',goal:100,description:'Complete 100 drafts.'},
