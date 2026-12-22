@@ -19,6 +19,8 @@
     return p.year+'-'+p.month+'-'+p.day;
   }
   function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  const REVISED_DATE='2026-12-22';
+  const puzzleRevision=date=>date===REVISED_DATE?2:1;
   function eligible(p){return p.mpg>=5&&p.gp*4>=p.teamGames}
   function choose(date,snapshots){
     const sorted=[...snapshots].sort((a,b)=>a.effective.localeCompare(b.effective));
@@ -29,20 +31,24 @@
     const start=ord(s.effective),stop=Math.max(start,ord(date));
     for(let day=start;day<=stop;day++){
       const d=fromOrd(day),sun=isSunday(d);
-      const subset=sun?pool.filter(p=>p.mpg<=15):pool;
+      const subset=sun?pool.filter(p=>p.mpg<=15):d===REVISED_DATE?pool.filter(p=>p.mpg>=15):pool;
       if(!subset.length)throw new Error('No eligible Sicko Sunday players');
       let available=subset.filter(p=>!allUsed.has(p.id)&&p.id!==last);
       if(!available.length){
         if(sun){
           available=subset.filter(p=>!sundayUsed.has(p.id)&&p.id!==last);
           if(!available.length){sundayUsed.clear();available=subset.filter(p=>p.id!==last)}
-        } else {allUsed.clear();available=pool.filter(p=>p.id!==last)}
+        } else {allUsed.clear();available=subset.filter(p=>p.id!==last)}
       }
       if(!available.length)available=subset;
       answer=available[hash('guess-cac|'+s.effective+'|'+d)%available.length];
       allUsed.add(answer.id);if(sun)sundayUsed.add(answer.id);last=answer.id;
     }
-    return {date,number:Math.max(1,ord(date)-ord(START)+1),sunday:isSunday(date),pool,answer,snapshot:s};
+    return {date,revision:puzzleRevision(date),number:Math.max(1,ord(date)-ord(START)+1),sunday:isSunday(date),pool,answer,snapshot:s};
+  }
+  function resumableRecord(old,puzzle){
+    if(old&&old.answer===puzzle.answer.id&&(old.revision??1)===puzzle.revision&&Array.isArray(old.guesses))return old;
+    return {answer:puzzle.answer.id,revision:puzzle.revision,guesses:[],silhouetteUsed:false,won:false};
   }
   function clue(guess,answer,f){
     const a=guess[f.key],b=answer[f.key];
@@ -81,7 +87,7 @@
     const Sundays=solved.filter(([d])=>isSunday(d));
     return {wins:solved.length,streak,best,sundays:Sundays.length,noLook:solved.some(([,r])=>!r.silhouetteUsed),firstSunday:Sundays.some(([,r])=>r.guesses.length===1)};
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={START,LIMIT,FIELDS,easternDate,ord,fromOrd,isSunday,choose,clue,cellValue,eligible,resultText,recordsStats,won,finished,resultReaction};return}
+  if(typeof module!=='undefined'&&module.exports){module.exports={START,LIMIT,FIELDS,easternDate,ord,fromOrd,isSunday,choose,puzzleRevision,resumableRecord,clue,cellValue,eligible,resultText,recordsStats,won,finished,resultReaction};return}
   if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
@@ -95,7 +101,7 @@
     puzzle=choose(date,GUESS_CAC_SNAPSHOTS);
     const old=state.records[date];
     const validIds=new Set(puzzle.pool.map(p=>p.id));
-    record=old&&old.answer===puzzle.answer.id&&Array.isArray(old.guesses)?old:{answer:puzzle.answer.id,guesses:[],silhouetteUsed:false,won:false};
+    record=resumableRecord(old,puzzle);
     record.guesses=[...new Set(record.guesses.filter(id=>validIds.has(id)))].slice(0,LIMIT);
     record.won=won(record,puzzle);state.records[date]=record;save();
     selected=null;visible=!!record.silhouetteUsed;$('guessSearch').value='';$('guessOptions').hidden=true;
@@ -182,7 +188,7 @@
     $('guessStreak').textContent=stats.streak;$('guessBest').textContent=stats.best;$('guessWins').textContent=stats.wins;
     $('guessDataNote').textContent=puzzle.pool.length+' eligible players · Stats through '+puzzle.snapshot.statDate+' · 2026–27';
     renderTrophies(stats);
-    window.cacGuessStats?.update({date:puzzle.date,done,guesses:[...record.guesses]});
+    window.cacGuessStats?.update({date:puzzle.date,revision:puzzle.revision,done,guesses:[...record.guesses]});
   }
   function renderTrophies(stats){
     const items=[

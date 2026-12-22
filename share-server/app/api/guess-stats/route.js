@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {BUCKETS,easternDate,validDate,scoreSubmission,summarize} from '../../../lib/guess-stats-engine.mjs';
+import {BUCKETS,easternDate,validDate,scoreSubmission,summarize,puzzleRevision} from '../../../lib/guess-stats-engine.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -20,7 +20,7 @@ async function redis(command){
  const payload=await response.json();if(payload.error)throw Error('Stats database command failed');
  return payload.result;
 }
-function keys(date){const prefix='cacinator:guess-stats:v1:{'+date+'}';return [prefix+':counts',prefix+':devices']}
+function keys(date){const revision=puzzleRevision(date),prefix='cacinator:guess-stats:v1:{'+date+'}'+(revision===1?'':':r'+revision);return [prefix+':counts',prefix+':devices']}
 // Atomically claim one bucket per browser per day, increment only once, and read a consistent distribution.
 const WRITE_LUA="local old=redis.call('HGET',KEYS[2],ARGV[1]); local bucket=old or ARGV[2]; if not old then redis.call('HSET',KEYS[2],ARGV[1],bucket); redis.call('HINCRBY',KEYS[1],bucket,1); end; local counts=redis.call('HMGET',KEYS[1],'1','2','3','4','5','6','7','8','X'); return {bucket,counts}";
 export async function GET(req){
@@ -30,7 +30,7 @@ export async function GET(req){
  try{
   const counts=await redis(['HMGET',keys(date)[0],...BUCKETS]);
   if(!Array.isArray(counts)||counts.length!==BUCKETS.length)throw Error('Unexpected stats data');
-  return json(req,{date,...summarize(counts)});
+  return json(req,{date,revision:puzzleRevision(date),...summarize(counts)});
  }catch(e){console.error('Guess stats read failed',e.message);return json(req,{error:'Daily stats unavailable. Try again shortly.'},503)}
 }
 export async function POST(req){
@@ -42,8 +42,9 @@ export async function POST(req){
   body=JSON.parse(raw);
  }catch{return json(req,{error:'Invalid request.'},400)}
  if(!body||typeof body!=='object')return json(req,{error:'Invalid request.'},400);
- const {date,device,guesses}=body;
+ const {date,device,guesses,revision=1}=body;
  if(date!==easternDate())return json(req,{error:'Only today’s completed puzzle can be counted.'},400);
+ if(revision!==puzzleRevision(date))return json(req,{error:'This puzzle was refreshed. Reload to play the new version.'},409);
  if(typeof device!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(device))return json(req,{error:'Invalid browser identifier.'},400);
  let bucket;try{bucket=scoreSubmission(date,guesses)}catch{return json(req,{error:'Puzzle result could not be verified.'},409)}
  if(!bucket)return json(req,{error:'Complete today’s puzzle before submitting a result.'},400);
@@ -53,6 +54,6 @@ export async function POST(req){
   const [stored,counts]=await redis(['EVAL',WRITE_LUA,2,...keys(date),deviceHash,bucket]);
   if(!BUCKETS.includes(stored)||!Array.isArray(counts)||counts.length!==BUCKETS.length)throw Error('Unexpected stats data');
   const result=summarize(counts,stored);if(!result.personal)throw Error('Missing submitted result');
-  return json(req,{date,...result});
+  return json(req,{date,revision:puzzleRevision(date),...result});
  }catch(e){console.error('Guess stats submission failed',e.message);return json(req,{error:'Daily stats unavailable. Your puzzle result is saved.'},503)}
 }

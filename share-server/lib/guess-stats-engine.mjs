@@ -14,6 +14,8 @@ export function validDate(date,now=easternDate()){
  const d=new Date(date+'T12:00:00Z');return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===date;
 }
 // This is the same dated selection algorithm as guess-cac.js; cross-checked in tests.
+const REVISED_DATE='2026-12-22';
+export const puzzleRevision=date=>date===REVISED_DATE?2:1;
 export function choose(date,snapshots=SNAPSHOTS){
  const sorted=[...snapshots].sort((a,b)=>a.effective.localeCompare(b.effective));
  const s=sorted.filter(x=>x.effective<=date).pop()||sorted[0];
@@ -21,12 +23,12 @@ export function choose(date,snapshots=SNAPSHOTS){
  if(!pool.length)throw new Error('Empty daily pool');
  const allUsed=new Set(),sundayUsed=new Set();let last=null,answer=null;
  for(let day=ord(s.effective);day<=Math.max(ord(s.effective),ord(date));day++){
-  const d=fromOrd(day),sun=isSunday(d),subset=sun?pool.filter(p=>p.mpg<=15):pool;
+  const d=fromOrd(day),sun=isSunday(d),subset=sun?pool.filter(p=>p.mpg<=15):d===REVISED_DATE?pool.filter(p=>p.mpg>=15):pool;
   if(!subset.length)throw new Error('Empty daily subset');
   let available=subset.filter(p=>!allUsed.has(p.id)&&p.id!==last);
   if(!available.length){
    if(sun){available=subset.filter(p=>!sundayUsed.has(p.id)&&p.id!==last);if(!available.length){sundayUsed.clear();available=subset.filter(p=>p.id!==last)}}
-   else{allUsed.clear();available=pool.filter(p=>p.id!==last)}
+   else{allUsed.clear();available=subset.filter(p=>p.id!==last)}
   }
   if(!available.length)available=subset;
   answer=available[hash('guess-cac|'+s.effective+'|'+d)%available.length];

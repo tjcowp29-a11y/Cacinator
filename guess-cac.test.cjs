@@ -50,3 +50,10 @@ const playerB={...playerA,id:'b',team:'Conn. College'};
 const schoolShare=core.resultText({guesses:['a','b'],silhouetteUsed:false},{answer:playerB,pool:[playerA,playerB],number:3},'https://example.com/guess.html');
 assert(schoolShare.includes('🟨'+'🟩'.repeat(7)));
 console.log('PASS: all 121 school pairs, unknown schools, same-state yellow shared tiles, no arrows.');
+
+const revised=core.choose('2026-12-22',snapshots),prior=core.choose('2026-12-21',snapshots);
+assert(revised.answer.mpg>=15);assert.equal(revised.revision,2);assert.equal(prior.revision,1);assert.equal(core.puzzleRevision('2026-12-23'),1);
+const stale={answer:revised.answer.id,guesses:[revised.answer.id],silhouetteUsed:true,won:true};
+const reset=core.resumableRecord(stale,revised);assert.equal(reset.revision,2);assert.deepEqual(reset.guesses,[]);assert.equal(reset.won,false);assert.equal(reset.silhouetteUsed,false);
+assert.strictEqual(core.resumableRecord(reset,revised),reset);assert.strictEqual(core.resumableRecord({answer:prior.answer.id,guesses:[]},prior).answer,prior.answer.id);
+console.log('PASS: Dec 22 revision resets old attempts, keeps new attempts and prior dates.');

@@ -17,7 +17,7 @@
  }
  function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function validSummary(s){
-  return s&&s.date===current?.date&&Number.isInteger(s.total)&&s.total>=1&&Array.isArray(s.distribution)&&s.distribution.length===9&&s.personal&&typeof s.personal.guesses==='string'&&s.distribution.every((x,i)=>x.guesses===(i===8?'X':String(i+1))&&Number.isInteger(x.count)&&x.count>=0&&Number.isInteger(x.percent)&&x.percent>=0&&x.percent<=100);
+  return s&&s.date===current?.date&&(s.revision??1)===(current?.revision??1)&&Number.isInteger(s.total)&&s.total>=1&&Array.isArray(s.distribution)&&s.distribution.length===9&&s.personal&&typeof s.personal.guesses==='string'&&s.distribution.every((x,i)=>x.guesses===(i===8?'X':String(i+1))&&Number.isInteger(x.count)&&x.count>=0&&Number.isInteger(x.percent)&&x.percent>=0&&x.percent<=100);
  }
  function display(s){
   const p=s.personal;
@@ -43,7 +43,7 @@
  }
  async function load(){
   if(!current?.done)return;
-  const key=current.date+'|'+current.guesses.join('|'),id=++sequence,payload={date:current.date,guesses:[...current.guesses]};
+  const key=current.date+'|'+current.revision+'|'+current.guesses.join('|'),id=++sequence,payload={date:current.date,revision:current.revision,guesses:[...current.guesses]};
   // Abort an obsolete request on date rollover or if the user starts a new puzzle.
   active?.abort();active=new AbortController();const controller=active;
   const timer=setTimeout(()=>controller.abort(),10000);
@@ -59,13 +59,13 @@
   finally{clearTimeout(timer);if(id===sequence){refresh.disabled=false;active=null}}
  }
  function update(result){
-  const previous=current?.date;current=result;
+  const previous=current?.date,previousRevision=current?.revision;current=result;
   if(!result.done){
    ++sequence;active?.abort();active=null;latch=null;panel.hidden=true;data.hidden=true;refresh.disabled=false;return;
   }
   panel.hidden=false;
-  if(previous!==result.date){++sequence;active?.abort();active=null;data.hidden=true;latch=null}
-  const key=result.date+'|'+result.guesses.join('|');
+  if(previous!==result.date||previousRevision!==result.revision){++sequence;active?.abort();active=null;data.hidden=true;latch=null}
+  const key=result.date+'|'+result.revision+'|'+result.guesses.join('|');
   if(latch!==key&&!active)load();
  }
  refresh.addEventListener('click',()=>{if(current?.done)load()});
