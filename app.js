@@ -343,7 +343,7 @@ function lineupConnections(players){
 }
 // Curated Easter eggs: independent of ratings, position, season simulation and scoring.
 const BALL_KNOWLEDGE=new Set([
- 'paulippolito','davidomasombo','liamkennelly','tyleraronson','milesdrake','dominickducree','onyeraluobuchibuogwu','willphelan','simonmccormick','jadenhill','andrewszwez','bobbystewart','willbrady','trumanngettings','willscherer','billywhelan','jameslafrance','seanmacarchuk','mattdevine','ianplankey','khaichampion','omarsarr','taigakagitomi','shackylledezonie'
+ 'paulippolito','davidomasombo','liamkennelly','tyleraronson','milesdrake','dominickducree','onyeraluobuchibuogwu','willphelan','simonmccormick','jadenhill','andrewszwez','bobbystewart','willbrady','trumanngettings','willscherer','billywhelan','jameslafrance','seanmacarchuk','mattdevine','ianplankey','khaichampion','omarsarr','taigakagitomi','shackylledezonie','westonreardon'
 ]);
 const BALL_KNOWLEDGE_SEASONS=new Map([['paulippolito',2025],['milesdrake',2025],['onyeraluobuchibuogwu',2025]]);
 function knowsBall(p){
