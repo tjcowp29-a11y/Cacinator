@@ -1,0 +1,347 @@
+// Original three-quarter court sprites, keyed to the same light and shadow
+// ramps as the rest of the figure. Each row is a single row of pixels.
+(() => {
+const faces={
+ REILLY:['#201c27','#352a32','#59403b',`
+......#####..##
+....##hhHHH##H##
+..##HhhHHHhHHHHH#
+.#HhhHHHhhHHHhHHH#
+.#HHHHHHHHHHHHhHH#
+#HHhHHHHH#HHHHHHH#
+#HHHHhHH#2HH#34H##
+#HHHHHH#23443444#
+#HHHH##233444444#
+#HHHH#23211123412#
+.#HH#23331##334#3#
+.#H#221333we344e3#
+.#H24213334334543#
+..#131233444234443#
+..#21223344432133#
+...#1223334433334#
+...#1222333331122#
+....#122233324333#
+.....#12223333343#
+......##122333332#
+........##122222#
+..........######
+`],
+ VETTER:['#34222a','#5d3c30','#986441',`
+.......##...#
+....###hH#.#H#.##
+...#hhHHHH#hh##hH#
+..#HHHhhHHHhHHHHH#
+.##hHHHhhHHHHhHhHH#
+#HHHHHhHHH#HHHHHH#
+.#HhhHHHH#2HH#HH##
+.#HHHHHH#3333444#
+..#HHH#233444554#
+..#HHH#233333343#
+..#HH#23311123412#
+..#H#232333133434#
+..#2321333we334e3#
+..#14123333334443#
+...#21233444334543#
+...#H#22334322122#
+...#H#22333333334#
+....##1233332mm22#
+.....#1223332333#
+......#122333344#
+.......#12223333#
+........##12222#
+..........#####
+`],
+ POULTON:['#653e2c','#a27045','#e6b773',`
+.........######
+......###hhhhhh##
+....##hhhhhHHhhHH#
+...#hhhHHHHhhHH##
+..#HHHHHHHHHH#43#
+..#HHHHHHH#23444#
+.#HHhhHHH#234455#
+.#HHHHHH#23334444#
+.#HHHHH#233444444#
+.#HHHH#2231112331#
+.#HHHH#2333323433#
+..#HH#2333we334we#
+..#24213333334443#
+..#131233444334453#
+..#21223344432122#
+...#1223334333344#
+...#122233333mm12#
+....#122333323344#
+....#122223333343#
+.....##122223333#
+.......##1222222#
+.........#######
+`],
+ OKOROUGO:['#211d2d','#39354a','#555267',`
+......#####.####
+....##HhhHH#HHhH#
+...#HhH#HHH##HHHH#
+..#HhH#HH##2233HH#
+..#HH#HH#23334443#
+.#HH#HH#233344554#
+.#HH#H#2223333444#
+.#H#HH#2323333334#
+.#H#H#23211123411#
+#HH#H#22333313333#
+#H#HH#2233we344we#
+#H#H#H22334433443#
+#H#H#H223444334453#
+#HH#H#22334422123#
+#HH#H#22333333333#
+.#H#H#12233211114#
+#HH#HH1223332mm23#
+#H#HHH#1223333343#
+#H#H#HH#12233333#
+#H#H#HHH#1122221#
+.#HH#H#HH##1111#
+.#HH#H#HH#.####
+..#H#H#HH#
+..#H#HH#H#
+..##.HH#H#
+.....##.#
+`],
+ POUYE:['#1f1924','#342937','#5c4241',`
+.....##..##..##
+...##HH##Hh##HH##
+..#HhHHHHHHHHhHHH#
+.#HhHHHhhHHHHHHHH#
+.#HHHhhHHHHHHHH#H#
+#HHHHHHHHH##HH#2#
+#HHHHHH###223344#
+.#HHHH#223344554#
+.#HHH#22333344443#
+.#HHH#22111123411#
+.#HH#223331233433#
+..#2422333we344we#
+..#13123333334443#
+..#212233444334443#
+...#1122333321122#
+...#1122333333344#
+....#12233211mmm2#
+....#112233322233#
+.....#11223333443#
+......##11222332#
+........##11111#
+..........#####
+`]
+};
+faces.REFEREE=['#281f2d','#57362f','#81503e',`
+....########
+..##hhhhhhHH##
+.#hHHHHHHHHHHH#
+.#HHHHH######H#
+#HHHHH23344444#
+#HHHH233344544#
+#HHH#233344444#
+#HHH#2211122411#
+#HHH#2333213433#
+.#H232333we344e#
+.#1412333442344#
+.#21223344323443#
+..#122333331223#
+..#122333433333#
+...#12233311122#
+....#1223323334#
+.....#12223333#
+......##12222#
+........#####
+`];
+faces.COACH=['#835344','#be8572','#efbaa0',`
+......#######
+....##3445554##
+...#23455555443#
+..#2334444444443#
+..#2334444444444#
+.#h2333333444333#
+.#H2333444444444#
+.#H2322211224321#
+.#H2233331134323#
+.#H122333we3443e#
+.#14223334332444#
+.#131223343224443#
+..#2122333312112#
+..#1122233333343#
+...#112233211122#
+....#11223333334#
+.....#1222233343#
+......##1222333#
+........#######
+`];
+const variants={NAVY10:['VETTER','#291921','#4d2c26','#825035'],NAVY:['POULTON','#251521','#543535','#795446'],BLUE:['POUYE','#15192e','#272439','#373448'],NYU:['REILLY','#1e1a2d','#272036','#402f39'],MATE12:['REILLY','#311f25','#5d3433','#834736'],MATE5:['VETTER','#492b2b','#965b35','#d48e55'],MATE21:['POUYE','#191422','#2e2635','#4b3544']};
+// Secondary players also have distinct hair contours on the same grid.
+const cuts={
+ NAVY10:['......###..##','...###hHH##HH#.#','..#HHhHhHHhHHH##H#','.#HHhHHHHHHHHHHHH#'],
+ NAVY:['......######','...###hHHHHH###','..#HHHhhhHHHHHH#','..#HHHHHHHHHHH##'],
+ BLUE:['........#######','.....###hhhHHHH##','...##HHHHHHHHHHHH#','..#HHHHHHHHHHHHHH#'],
+ NYU:['.......#####','....###hhHHH###','...#hHHHHHHHHHH#','..#HHHHHHHHHHHHH#'],
+ MATE12:['.......##..##','.....##HH##hh##','..###hhhHHHHHHH##','.#HHHHHHHHHHHHHHH#'],
+ MATE5:['.......######','.....##hhhhhH##','...##HHhHHHHHHH##','..#HHHHHHHHHHHHHH#'],
+ MATE21:['....####...###','..##HHHH###hhH##','.#hhHHHHHHHHHHHH#','.#HHHHHHHHHHHHHHH#']
+};
+for(const [k,[from,...hair]] of Object.entries(variants)){
+ const rows=faces[from][3].trim().split('\n');
+ rows.splice(0,4,...cuts[k]);
+ faces[k]=[...hair,rows.join('\n')]
+}
+// The featured players are drawn at a larger native resolution than the
+// surrounding cast. Faces turn three quarters toward the right basket.
+const starters={
+ POULTON:`
+..........###..##
+.......###bhh##bh###
+.....##bbhhbbhhhhhbb#
+...##bbhhhbbbHHHbbbh#
+..#HbbbbHHHHH2223#b#
+..#HbHHHHHbH2a34444#
+.#bHHHbbHHH2a3445554#
+.#HHbbHHHH2a33444554#
+.#HHHHHHHHa333344443#
+.#HDHHHHHH2333333333#
+.#HHHHHHHHa33a2211122#
+..#HDHHHHDa3333aaa32#
+..#HHH#34#23333awee1#
+..#HHD421a2333333a334#
+...#HD312a233344443345#
+...#HH3a22333444433a344#
+....#H223a33333333a1122#
+....#D2aa3333333333aa3#
+.....#22aa33333333a333#
+......#22aa333333211mm#
+.......#2aaa333333all2#
+........#2aaa33333333#
+.........#22aaa3333443#
+..........#22aaa333333#
+...........##22aaaaaa#
+.............##22222#
+...............#####
+`,
+ REILLY:`
+..........###..####
+.......###bHH##HbHH##
+.....##HHbbHHHHHHHbbH#
+....#HbbHHHHHbHHHHHHHH#
+...#bHHHHHHbbHHH#HHHbH#
+..#HHHHHbHHHHHHHHHHHHH#
+..#HbHHHHHHHHHHHHHHHHHH#
+.#HHHHHHHHH#HH##HH#HH##
+.#HHHHHHHH#3##34##4##
+.#HHHHHHH#23344444544#
+.#HHHHHH#233334444444#
+.#HHHHH#2a3HHHH334HHH#
+..#HHH#23aHHHHHH33HHH#
+..#HHH#2a333aaa33433a#
+..#HH#2a33wweea3443we#
+..#34#2a3333aa3344433#
+..#211223344443a344453#
+..#34a223344433211122#
+...#21a2233333433aa33#
+...#HH122a33333333333#
+....#H122aa33331mm123#
+.....#122aaa333all333#
+......#122aaa33333443#
+.......#1222aaa33333#
+........#12222aaaaa2#
+.........##12222222#
+...........########
+`,
+ VETTER:`
+..........##.##...##
+......##H##bHbH###H#..#
+....##bHb##bhbHHbbHH##H#
+...#bHHbhbbHHHHHbHbbbHH#
+..#HHbHHHHHbHbHHHHHbHbH#
+.##bHHHHbbHHHHbbHHHHHH##
+.#HHHbbHHHHH#HHHH#HHbHH#
+#HbHHHHHHH##3#HH#3#HHH#
+.#HHHHHbH#3344##4444##
+.#HDHHHH#233344445544#
+..#HHHH#2a33344444443#
+..#HHHH2a333333333333#
+..#HDH#233a22222a33a21#
+...#HH2a33333aaa343a2#
+..#34#23333awwee344we#
+..#2132a33333aa334434#
+..#3a22a33344443344345#
+...#22aa3333443333212#
+...#HH2aa333333333a33#
+...#HH22a333333333333#
+....#H22aa333331mmmmm#
+....##12aaa33333all3#
+......#12aaa33333333#
+.......#122aa3333443#
+........##22aaa33333#
+..........##222aaaa#
+............##2222#
+..............####
+`,
+ OKOROUGO:`
+.......#####.#####
+.....##bHHHH#HbHHH##
+....#bHHHH#HHHHHHbHH#
+...#HH#HH#2aa33aa#HbH#
+..#Hb#HH23334444432#HH#
+..#HH#H2a3334444443a#H#
+.#Hb#H2a3333444444332#H#
+.#HH#H2a3333333443333#H#
+.#H#Hb2a333333333333a#H#
+#bH#HH23321112333a1123H#
+#HH#H#23aa2211a332122aH#
+#H#Hb#2a3wweea3333weeaH#
+#H#HH#2a333aa33443aaa3H#
+#b#HH#2a334443a3433433H#
+#H#Hb#2a333333a3443333H#
+#H#HH#2aa333a1122212a3H#
+#H#HH#22a333333aa333a#H#
+#b#HbH22a33333aaaa33a#H#
+#H#HHH122a3321111112a#H#
+#H#HH#H22aa33allllaa#HH#
+#HH#b#H122aa3333333a#H#H#
+.#H#H#HH122aa334433a#H#H#
+#bH#H#bHH122aa3333a#HH#H#
+#HH#HH#HH#1222aaaa2#H#Hb#
+#H#HbH#HHH##122222#H#HH#
+#H#HH#H#bHH#######HH#HH#
+.#HHH#H#HHH#.....#H#HbH#
+.#Hb#HH##HH#.....#H#HH#
+.#HH#bH#.##.......##HH#
+..###HH#............##
+.....##
+`,
+ POUYE:`
+......##..###...##
+....##HH##HbH###HH#.##
+...#HbH#HHHHbHHHHH##bH#
+.##HHHHHbHHHHHHHbH#HHH#
+#HbHHHHHHH#HHHHHHHHHHH#
+.#HHHbHHHHD##HHH#HHH##
+#HHHHHH##2222###2##2#
+.#HHHHH2233334444433#
+.#DHHH2aa333334444433#
+.#HHH22a333333333333a#
+..#HH223aa11112a33a11#
+..#HH22a3322111a33211#
+..#HD22a33wweea3343we#
+..#34222a333aa33443aa#
+..#2a122a3344333443343#
+...#2222a333333a343343#
+...#1122aa3333a1121122#
+....#1222aa33333aa3333#
+....#1222aa33332222233#
+....#1122aa33211mm112#
+.....#1122aa333alll33#
+......#1122aaa3333333#
+.......#1122aaa33443#
+........##1122aaaaaa#
+..........#11122222#
+...........########
+`
+};
+for(const [key,grid] of Object.entries(starters))faces[key][3]=grid;
+window.CacPlayerCells=Object.fromEntries(Object.entries(faces).map(([k,[shadow,base,rim,grid]])=>{
+ const rows=grid.trim().split('\n'),width=Math.max(...rows.map(r=>r.length));
+ return [k,{rows,width,featured:Object.hasOwn(starters,k),chin:k==='OKOROUGO'?26:rows.length,hair:[shadow,base,rim]}]
+}));
+})();
