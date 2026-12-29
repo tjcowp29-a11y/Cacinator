@@ -17,3 +17,6 @@
 .rillion-go span{font-family:system-ui,sans-serif}
 @media(max-width:700px){.rillion-details{display:none}.game-mode-control.has-guess a.rillion-link{gap:9px;min-height:49px;padding:8px 10px}.rillion-link strong{font-size:clamp(17px,5.3vw,23px)}.rillion-go{font-size:14px}.rillion-new{font-size:10px;padding:4px 5px}}
 @media(max-width:380px){.rillion-go{font-size:0}.rillion-go span{font-size:18px}}
+
+/* Public launch paused. Also hide links on any cached pages. */
+.game-mode-control.has-guess a.rillion-link{display:none!important}

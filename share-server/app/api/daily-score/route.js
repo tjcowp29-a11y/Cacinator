@@ -50,6 +50,9 @@ const record=`
  return {tonumber(saved),lower,others}
 `;
 export async function POST(req){
+ // NESCACrillion only: do not record official scores while the public game is paused.
+ const publicLaunchEnabled=false;
+ if(!publicLaunchEnabled)return json(req,{status:'paused'},503);
  const origin=req.headers.get('origin');
  if(origin&&!origins.has(origin))return json(req,{status:'forbidden'},403);
  if(!req.headers.get('content-type')?.includes('application/json'))return json(req,{status:'invalid'},415);

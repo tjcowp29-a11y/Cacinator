@@ -560,11 +560,11 @@ function referee(t){
  if(raise>.7&&tap>.45)for(let i=0;i<3;i++)line([[15+i*4,-132],[18+i*6,-139]],'#fff0bc',1.6);
  ctx.restore();
 }
-// One possession clock controls the sideline walk, the last-15 forehead
-// mark, and the crowd surge at ten. None run in the question preview.
+// The coach enters only in the final ten seconds of an active possession.
+// Movement time begins at the entrance, not the start of the shot clock.
 function coachPosition(elapsed,width=W,reduced=false){
  const left=W-width,walkIn=.34,span=180,leg=2.1;
- const tense=elapsed>10;
+ const tense=true;
  if(reduced)return{x:left+170,direction:1,step:0,tense};
  if(elapsed<walkIn)return{x:left+49+46*clamp(elapsed/walkIn),direction:1,step:elapsed*2.7,tense};
  const phase=(elapsed-walkIn)/leg,lap=Math.floor(phase),u=phase-lap,reverse=lap%2===1;
@@ -738,7 +738,7 @@ function drawWorld(tier=0,t=0,idle=false,tail=0){
  const energyFade=1-.93*E(tail,Math.max(0,tailLength-1.4),tailLength);
  if(energy*energyFade>.09)fieldhouseCrowd(t+tail*.65,energy*energyFade,false,tier);
  if(retro&&c&&hit)retro.courtLights(ctx,tier,t,c.sink,tail)
- if(idle){if(crowdPressure>0)fieldhouseCrowd(crowdPhase,crowdPressure,true);if(clockActive)sidelineCoach(crowdPhase,reducedMotion());if(viewportW!==W){ctx.save();ctx.translate((W-viewportW)/2,0);board(0,false);ctx.restore()}else board(0,false);net(0,false,0);return}
+ if(idle){if(crowdPressure>0)fieldhouseCrowd(crowdPhase,crowdPressure,true);if(clockActive&&crowdPhase>15&&crowdPhase<25)sidelineCoach(crowdPhase-15,reducedMotion());if(viewportW!==W){ctx.save();ctx.translate((W-viewportW)/2,0);board(0,false);ctx.restore()}else board(0,false);net(0,false,0);return}
  if(!tier){net(t,false,0);referee(t);return}
  momentum(tier,t,c,tail);
  if(tier===85&&window.NescacrillionPoulton?.drawAction){
