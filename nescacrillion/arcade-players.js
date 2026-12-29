@@ -22,12 +22,19 @@ for(const p of Object.values(roster)){
 const W=218,H=234,X=105,Y=210,edge='#171928';
 const whites=['#252344','#574979','#9488b2','#d2c8e7','#fff8f8','#ffffff'];
 const wine=['#340f24','#57132b','#751732','#941e3a','#b72c49','#da5268'];
-const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
-const out=canvas.getContext('2d'),buf=new Uint16Array(W*H),colors=[''],code=new Map();
-// One upload per pose even on high-density mobile displays. Color indices are
-// shared between the illustrated atlas and dynamic fabric / anatomy layers.
-const frame=out.createImageData?.(W,H);
-const bitmap=frame?.data&&new Uint32Array(frame.data.buffer),rgba=[0];
+// A canvas is a mutable drawImage source. In particular, mobile browsers may
+// defer compositing it. Never repaint a defender's canvas with the shooter
+// (or the other defender) while the frame is still being presented.
+const surfaces=new Map(),colors=[''],code=new Map(),rgba=[0];
+let buf;
+function surface(key){
+ if(!surfaces.has(key)){
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const out=canvas.getContext('2d'),frame=out.createImageData?.(W,H);
+  surfaces.set(key,{canvas,out,frame,bitmap:frame?.data&&new Uint32Array(frame.data.buffer),buf:new Uint16Array(W*H)});
+ }
+ return surfaces.get(key);
+}
 const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
 const id=c=>{
  if(!code.has(c)){
@@ -438,9 +445,16 @@ function profile(k,r){
   }
  }
 }
+const secondarySprite=spec=>({DEFENDER_LIGHT:'NAVY',DEFENDER_DARK:spec.school==='NYU'?'NYU':'BLUE',TEAMMATE_TAN:'MATE12',TEAMMATE_LIGHT:'MATE5',TEAMMATE_DARK:'MATE21'})[spec.portrait];
+function spriteKey(spec){
+ // Role identity wins over a copied offensive name. Unknown explicit keys
+ // fall through to the fallback renderer, never to the offensive player.
+ return spec.sprite||secondarySprite(spec)||spec.name;
+}
 function draw(ctx,spec,r){
- const k=spec.name||({DEFENDER_LIGHT:'NAVY',DEFENDER_DARK:spec.school==='NYU'?'NYU':'BLUE',TEAMMATE_TAN:'MATE12',TEAMMATE_LIGHT:'MATE5',TEAMMATE_DARK:'MATE21'})[spec.portrait],p=roster[k];if(!p)return false;
- buf.fill(0);
+ const k=spriteKey(spec),p=roster[k];if(!p)return false;
+ const {canvas,out,frame,bitmap,buf:ownBuffer}=surface(k);
+ buf=ownBuffer;buf.fill(0);
  const legs=r.legs.map((leg,i)=>fitLeg(p,r,leg,i));
  legs.forEach((leg,i)=>drawLeg(p,k,leg,i));
  trunks(p,k,r,legs);

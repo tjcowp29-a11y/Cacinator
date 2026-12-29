@@ -176,7 +176,7 @@ if(modern&&window.NescacrillionRetro&&window.CacArcadePlayers){
    ellipse(xx,groundY+1,25,5,'#342a2250');
    ctx.save();ctx.translate(xx,groundY-(helper?20:31)*spring);ctx.scale(sc,sc);
    const legs=[-1,1].map(side=>({hip:[side*9,-44],knee:[side*15,-22-side*step],foot:[side*21,-3-Math.max(0,side*step)-3*spring]}));
-   window.CacArcadePlayers.draw(ctx,{name:helper?'NAVY10':'NAVY'},{phase:clock/3150,legs,lean:0,lift:spring});
+   window.CacArcadePlayers.draw(ctx,{sprite:helper?'NAVY10':'NAVY',role:'defender'},{phase:clock/3150,legs,lean:0,lift:spring});
    ctx.restore()
   }
   return
@@ -185,7 +185,7 @@ if(modern&&window.NescacrillionRetro&&window.CacArcadePlayers){
  const k=1.7,V=a=>[a[0]*k,a[1]*k];
  const step=ms<690?Math.sin(ms/690*Math.PI*4)*Math.sin(ms/690*Math.PI)*8:0;
  const phase=clamp((ms-630)/680,0,1),reach=Math.sin(Math.PI*phase),letdown=ease(clamp((ms-2170)/350,0,1));
- const defender={name:'',portrait:'DEFENDER_LIGHT',school:'TRINITY',number:'3',skin:'#d9a583',hair:'#573b2b',color:'#0b2b4f',trim:'#e9c15c',ink:'#f2cc65',shoe:'#efefeb'};
+ const defender={name:'',sprite:'NAVY',portrait:'DEFENDER_LIGHT',school:'TRINITY',number:'3',skin:'#d9a583',hair:'#573b2b',color:'#0b2b4f',trim:'#e9c15c',ink:'#f2cc65',shoe:'#efefeb'};
  ellipse(x,ground+2,26,6,'#342a2250');ctx.save();ctx.translate(x,y);const sc=(1.55+.26*ease(clamp(ms/690,0,1)))/k;ctx.scale(sc,sc);
  window.NescacrillionArt.draw(ctx,defender,{phase:ms/3150,lean:0,legs:[{hip:V([-5,-26]),knee:V([-9,-12+step*.5]),foot:V([-11,-3+step])},{hip:V([5,-26]),knee:V([9,-12-step*.5]),foot:V([13,-3-step])}],
  left:{shoulder:V([-10,-49]),elbow:V([lerp(-18,-15,letdown),lerp(-52-4*reach,-36,letdown)]),wrist:V([lerp(-25,-20,letdown),lerp(-67-4*reach,-24,letdown)])},right:{shoulder:V([9,-49]),elbow:V([19,-42]),wrist:V([25,-35])}});

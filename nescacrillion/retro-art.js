@@ -185,10 +185,10 @@ function drawPortrait(ctx,key,x,chin,size=1){
  sprite(ctx,p.rows,p.palette,x-p.width*.5*cell,chin-p.chin*cell,cell);
  return true
 }
-let athleteCanvas=null;
+const athleteCanvases=new Map();
 function drawAthlete(ctx,p,r){
  const u=1.5,W=144,H=164,ox=-108,oy=-225,buf=new Uint16Array(W*H),colors=[''],ids=new Map();
- const key=p.name||'',portraitKey=p.portrait||key,skin=({POULTON:'#d9a075',VETTER:'#d6aa82',OKOROUGO:'#996344',POUYE:'#754b36',REILLY:'#dfb091',REFEREE:'#d8a681'})[key]||p.skin||'#b2825b',hair=p.hair||'#352820',base=p.color||'#ece6d8',trim=p.trim||'#20334b',ink=p.ink||trim;
+ const key=p.portrait?'':p.name||'',portraitKey=p.portrait||key,skin=({POULTON:'#d9a075',VETTER:'#d6aa82',OKOROUGO:'#996344',POUYE:'#754b36',REILLY:'#dfb091',REFEREE:'#d8a681'})[key]||p.skin||'#b2825b',hair=p.hair||'#352820',base=p.color||'#ece6d8',trim=p.trim||'#20334b',ink=p.ink||trim;
  const outline='#2b252b',shade=tone(skin,-.32),highlight=tone(skin,.24);
  // Individually drafted character silhouettes, not full-body palette swaps.
  // Torso, waist, legs, arms, shorts, and neck each get separate proportions;
@@ -382,8 +382,9 @@ function drawAthlete(ctx,p,r){
  }
  if(r.leftFront||(key==='REILLY'&&r.guideFront))arm(r.left,false);
  if(!r.rightFar)arm(r.right,false);
- if(!athleteCanvas){athleteCanvas=document.createElement('canvas');athleteCanvas.width=W;athleteCanvas.height=H}
- const src=athleteCanvas.getContext('2d');src.clearRect(0,0,W,H);
+ const surfaceKey=p.sprite||[portraitKey,p.school,p.number].join(':');
+ if(!athleteCanvases.has(surfaceKey)){const surface=document.createElement('canvas');surface.width=W;surface.height=H;athleteCanvases.set(surfaceKey,surface)}
+ const athleteCanvas=athleteCanvases.get(surfaceKey),src=athleteCanvas.getContext('2d');src.clearRect(0,0,W,H);
  for(let y=0;y<H;y++)for(let x=0;x<W;){const c=buf[y*W+x],a=x;while(x<W&&buf[y*W+x]===c)x++;if(c){src.fillStyle=colors[c];src.fillRect(a,y,x-a,1)}}
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(athleteCanvas,ox,oy,W*u,H*u);ctx.restore();
 }

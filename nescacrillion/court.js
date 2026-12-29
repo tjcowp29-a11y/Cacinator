@@ -560,15 +560,17 @@ function referee(t){
  if(raise>.7&&tap>.45)for(let i=0;i<3;i++)line([[15+i*4,-132],[18+i*6,-139]],'#fff0bc',1.6);
  ctx.restore();
 }
-// The coach enters only in the final ten seconds of an active possession.
-// Movement time begins at the entrance, not the start of the shot clock.
+// Cosgrove only enters the live court after the clock drops below ten.
+// The entrance and crowd surge share the same final-ten-second threshold.
+const COACH_ENTRY=15;
+const coachVisible=elapsed=>elapsed>COACH_ENTRY;
 function coachPosition(elapsed,width=W,reduced=false){
- const left=W-width,walkIn=.34,span=180,leg=2.1;
- const tense=true;
+ const left=W-width,walkIn=.6,span=180,leg=2.1;
+ const tense=coachVisible(elapsed),sinceEntry=Math.max(0,elapsed-COACH_ENTRY);
  if(reduced)return{x:left+170,direction:1,step:0,tense};
- if(elapsed<walkIn)return{x:left+49+46*clamp(elapsed/walkIn),direction:1,step:elapsed*2.7,tense};
- const phase=(elapsed-walkIn)/leg,lap=Math.floor(phase),u=phase-lap,reverse=lap%2===1;
- return{x:left+95+span*(reverse?1-u:u),direction:reverse?-1:1,step:elapsed*2.7,tense};
+ if(sinceEntry<walkIn)return{x:left-36+131*clamp(sinceEntry/walkIn),direction:1,step:sinceEntry*2.7,tense};
+ const phase=(sinceEntry-walkIn)/leg,lap=Math.floor(phase),u=phase-lap,reverse=lap%2===1;
+ return{x:left+95+span*(reverse?1-u:u),direction:reverse?-1:1,step:sinceEntry*2.7,tense};
 }
 // The far bench stays behind the shooter. Give the smile a beat before
 // the fist goes up, then hold the pose for the end of the celebration.
@@ -635,7 +637,7 @@ function sidelineCoach(elapsed,reduced=false,reaction=null){
  line([wrist,palm],'#fff3d6',8);
  line([palm,[palm[0]+5*Math.cos(fore),palm[1]+5*sin(fore)]],ink,10);
  line([palm,[palm[0]+5*Math.cos(fore),palm[1]+5*sin(fore)]],skin,8);
- if(p.tense)foreheadMark(elapsed-10,reduced);
+ if(p.tense)foreheadMark(elapsed-COACH_ENTRY,reduced);
  ctx.restore();
 }
 // Four inward bends, anchored to the temple in both walking directions.
@@ -738,7 +740,7 @@ function drawWorld(tier=0,t=0,idle=false,tail=0){
  const energyFade=1-.93*E(tail,Math.max(0,tailLength-1.4),tailLength);
  if(energy*energyFade>.09)fieldhouseCrowd(t+tail*.65,energy*energyFade,false,tier);
  if(retro&&c&&hit)retro.courtLights(ctx,tier,t,c.sink,tail)
- if(idle){if(crowdPressure>0)fieldhouseCrowd(crowdPhase,crowdPressure,true);if(clockActive&&crowdPhase>15&&crowdPhase<25)sidelineCoach(crowdPhase-15,reducedMotion());if(viewportW!==W){ctx.save();ctx.translate((W-viewportW)/2,0);board(0,false);ctx.restore()}else board(0,false);net(0,false,0);return}
+ if(idle){if(crowdPressure>0)fieldhouseCrowd(crowdPhase,crowdPressure,true);if(clockActive&&coachVisible(crowdPhase))sidelineCoach(crowdPhase,reducedMotion());if(viewportW!==W){ctx.save();ctx.translate((W-viewportW)/2,0);board(0,false);ctx.restore()}else board(0,false);net(0,false,0);return}
  if(!tier){net(t,false,0);referee(t);return}
  momentum(tier,t,c,tail);
  if(tier===85&&window.NescacrillionPoulton?.drawAction){
@@ -758,7 +760,7 @@ function drawWorld(tier=0,t=0,idle=false,tail=0){
  // the defender on the near sideline, with a separate path for each man.
  if(tier===30||tier===100){
   const champ=tier===100;
-  const d={...p,name:'',portrait:'DEFENDER_DARK',number:'',school:champ?'NYU':'',tights:false,shoe:'#f7f2e8',color:champ?'#e9e5ed':'#2852a0',trim:champ?'#64399b':'#eec74d',ink:champ?'#64399b':'#eec74d',skin:'#88583c',hair:'#251f1c'};
+  const d={name:'',sprite:champ?'NYU':'BLUE',portrait:'DEFENDER_DARK',number:champ?'31':'4',school:champ?'NYU':'',tights:false,shoe:'#f7f2e8',color:champ?'#e9e5ed':'#2852a0',trim:champ?'#64399b':'#eec74d',ink:champ?'#64399b':'#eec74d',skin:'#88583c',hair:'#251f1c'};
   const retreat=champ?E(t,.48,.94):0,clock=champ?t:t-.105;
   const x=champ?553-26*E(t,.11,.39)+119*retreat:684-21*E(t,.21,.57)+21*E(t,.64,.82);
   const df={...f,t:clock,x,ground:champ?343-51*retreat:344,scale:1.04-.15*retreat,
@@ -771,7 +773,7 @@ function drawWorld(tier=0,t=0,idle=false,tail=0){
  if(tier===100&&hit){
   for(let i=0;i<3;i++){
    const q=part(t,c.sink+(i%2)*.018,.91+(i%2)*.035),e=smooth(q);
-   const mate={...p,name:'',portrait:['TEAMMATE_TAN','TEAMMATE_LIGHT','TEAMMATE_DARK'][i],number:['12','5','21'][i],skin:['#c69a72','#d9ab89','#784d36'][i],shoe:['#edf0e9','#df853e','#355a7c'][i]};
+   const mate={name:'',sprite:['MATE12','MATE5','MATE21'][i],portrait:['TEAMMATE_TAN','TEAMMATE_LIGHT','TEAMMATE_DARK'][i],school:p.school,color:p.color,trim:p.trim,ink:p.ink,hair:'#302720',number:['12','5','21'][i],skin:['#c69a72','#d9ab89','#784d36'][i],shoe:['#edf0e9','#df853e','#355a7c'][i]};
    const x=mix([-53,-178,973][i],[263,149,519][i],e);
    const pose=track([[0,'runA'],[.16,'runB'],[.31,'runA'],[.46,'runB'],[.61,'runA'],[.76,'runB'],[.88,'ready'],[1,'celebrate']],q);
    const tf={...f,x,ground:[350,368,366][i],jump:8*Math.max(0,sin(q*PI*6))*sin(PI*q)+15*Math.max(0,sin((t-c.sink)*36+i))*E(q,.78,1),pose,scale:.99,hype:true};
@@ -944,12 +946,12 @@ function anticipate(remaining){
  crowdStart=performance.now()-elapsed*1000;
  const paint=phase=>{
   crowdPhase=phase;
-  crowdPressure=phase>15?.22+.75*clamp((phase-15)/10):0;
+  crowdPressure=coachVisible(phase)?.22+.75*clamp((phase-COACH_ENTRY)/10):0;
   draw(0,0,true,reducedMotion())
  };
  if(reducedMotion()){
-  // Two static coaching poses and one static crowd cue.
-  const still=elapsed>15?16:elapsed>10?11:0;
+  // A static coach and crowd cue appear only during the final ten seconds.
+  const still=coachVisible(elapsed)?16:0;
   if(!clockActive||crowdPhase!==still){clockActive=true;paint(still)}
   return
  }
